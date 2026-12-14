@@ -141,43 +141,71 @@
     const ring = el("div", "psc-blast-ring"); ring.setAttribute("aria-hidden", "true");
     layer.append(ring);
     root.append(layer);
-    let charging = null, chargeStart = 0;
+    let charging = null, chargeStart = 0, blasting = false;
     const status = el("p", "psc-nest-status", "Hold to charge a shockwave — release to blast the nest.");
     status.setAttribute("role", "status");
     root.append(status);
     layer.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || charging) return;
+      if (event.button !== 0 || charging !== null || blasting) return;
       charging = event.pointerId; chargeStart = performance.now();
       try { layer.setPointerCapture(event.pointerId); } catch (_) {}
       ring.classList.add("psc-charging");
       event.preventDefault();
     });
-    const release = event => {
-      if (!charging || event.pointerId !== charging) return;
+    function resetCharge(event) {
+      if (event.pointerId !== charging) return false;
       charging = null; ring.classList.remove("psc-charging");
+      return true;
+    }
+    layer.addEventListener("pointerup", event => {
+      if (!resetCharge(event)) return;
       const held = performance.now() - chargeStart;
       if (held < 350) { status.textContent = "Hold longer to charge a full shockwave."; return; }
+      blasting = true;
       blast(layer, ring, status);
-    };
-    ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => layer.addEventListener(type, release));
+    });
+    layer.addEventListener("pointercancel", resetCharge);
+    layer.addEventListener("lostpointercapture", resetCharge);
   }
   function blast(layer, ring, status) {
-    ring.classList.remove("psc-charging");
     ring.classList.add("psc-blast");
-    const live = [...layer.querySelectorAll(".psc-nest-spider:not(.psc-dead)")];
-    live.forEach((s, i) => later(() => {
-      s.classList.add("psc-dead");
-      setTimeout(() => s.remove(), 600);
-    }, i * 90));
-    later(() => {
-      ring.classList.remove("psc-blast");
-      const left = layer.querySelectorAll(".psc-nest-spider:not(.psc-dead)").length;
-      if (left === 0) {
-        status.textContent = "Nest cleared.";
-        write({ arrived: true, finale: "nest", nestCleared: true });
-        later(zoomOut, 900);
-      } else status.textContent = `${left} spiders remain — hold to charge again.`;
-    }, live.length * 90 + 500);
+    status.textContent = "Shockwave released.";
+    const field = layer.getBoundingClientRect();
+    const origin = ring.getBoundingClientRect();
+    const x = origin.left + origin.width / 2;
+    const y = origin.top + origin.height / 2;
+    const baseRadius = ring.offsetWidth / 2;
+    const initialRadius = baseRadius * 2.2;
+    const outerRadius = Math.hypot(Math.max(x - field.left, field.right - x),
+      Math.max(y - field.top, field.bottom - y)) + 12;
+    const targets = [...layer.querySelectorAll(".psc-nest-spider")].map(spider => {
+      const rect = spider.getBoundingClientRect();
+      const distance = Math.hypot(Math.max(rect.left - x, x - rect.right, 0),
+        Math.max(rect.top - y, y - rect.bottom, 0));
+      return { spider, distance };
+    }).sort((a, b) => a.distance - b.distance);
+    let next = 0;
+    const start = performance.now();
+    function expand(now) {
+      const progress = Math.min(1, (now - start) / 900);
+      const radius = initialRadius + (outerRadius - initialRadius) * (1 - (1 - progress) ** 2);
+      ring.style.transform = `scale(${radius / baseRadius})`;
+      while (next < targets.length && targets[next].distance <= radius) {
+        const { spider } = targets[next++];
+        spider.classList.add("psc-dead");
+        later(() => spider.remove(), 600);
+      }
+      if (progress < 1) {
+        raf = requestAnimationFrame(expand);
+        return;
+      }
+      raf = 0;
+      ring.remove();
+      status.textContent = "Nest cleared.";
+      write({ arrived: true, finale: "nest", nestCleared: true });
+      later(zoomOut, 900);
+    }
+    raf = requestAnimationFrame(expand);
   }
   // Zoom back out, purge red to blue automatically, shockwave, implosion,
   // screen crack, portal suction to Puzzle 2.

@@ -205,12 +205,10 @@
 .psc-nest-spider svg { width: 100%; height: 100%; }
 .psc-nest-spider svg g { transform-origin: center; animation: p5-spider-legs 160ms alternate infinite; }
 .psc-nest-spider.psc-dead { transition: transform 600ms ease-in, opacity 600ms; transform: scale(0) rotate(90deg); opacity: 0; }
-.psc-blast-ring { position: absolute; left: 50%; top: 55%; width: 60px; height: 60px; margin: -30px; border: 3px solid #fff; border-radius: 50%; opacity: 0; pointer-events: none; }
-.psc-blast-ring.psc-charging { opacity: 1; animation: psc-charge 1200ms ease-out infinite; }
-@keyframes psc-charge { from { transform: scale(.6); } to { transform: scale(2.2); } }
-.psc-blast-ring.psc-blast { opacity: 1; animation: psc-blast-wave 900ms ease-out forwards; }
-@keyframes psc-blast-wave { from { transform: scale(.6); opacity: 1; } to { transform: scale(14); opacity: 0; } }
-.psc-nest-status { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); margin: 0; padding: 8px 14px; background: #140a12ee; border: 1px solid #dc4c69; color: #ffb3bb; font-size: 12px; white-space: nowrap; }
+.psc-blast-ring { position: absolute; left: 50%; top: 55%; width: 60px; height: 60px; margin: -30px; border: 3px solid #fff; border-radius: 50%; opacity: 0; transform: scale(.6); pointer-events: none; }
+.psc-blast-ring.psc-charging { opacity: 1; transform: scale(2.2); transition: transform 350ms ease-out; }
+.psc-blast-ring.psc-blast { opacity: 1; transform: scale(2.2); }
+.psc-nest-status { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); margin: 0; padding: 8px 14px; background: #140a12ee; border: 1px solid #dc4c69; color: #ffb3bb; font-size: 12px; white-space: nowrap; pointer-events: none; }
 .psc-stage.psc-purge .psc-orb { background: #2f6bff; box-shadow: 0 0 40px #2f6bff,0 0 120px #2f6bff88,0 0 220px #2f6bff44; animation: psc-purge-in 2400ms ease-in-out both; }
 @keyframes psc-purge-in { 0% { background: #ff2038; box-shadow: 0 0 40px #ff2038,0 0 120px #ff203888; } 55% { background: #7a2f5e; } 100% { background: #2f6bff; box-shadow: 0 0 40px #2f6bff,0 0 120px #2f6bff88,0 0 220px #2f6bff44; } }
 .psc-stage.psc-purge .psc-core h2 { color: #9ec1ff; }
