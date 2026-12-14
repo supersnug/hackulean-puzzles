@@ -247,6 +247,7 @@ function initializeAmbientStageGrid(isStageThree = false) {
   };
 
   const lightCells = () => {
+    patternTimer = window.setTimeout(lightCells, (isStageThree ? 260 : 650) + Math.random() * (isStageThree ? 420 : 850));
     if (!cells.length || document.body.classList.contains("hub-attack-grid-only")) return;
     const count = Math.min(cells.length, (isStageThree ? 30 : 12) + Math.floor(Math.random() * (isStageThree ? 35 : 17)));
     const indexes = new Set();
@@ -259,7 +260,6 @@ function initializeAmbientStageGrid(isStageThree = false) {
       void cell.offsetWidth;
       cell.classList.add("active");
     });
-    patternTimer = window.setTimeout(lightCells, (isStageThree ? 260 : 650) + Math.random() * (isStageThree ? 420 : 850));
   };
 
   buildGrid();
@@ -346,6 +346,15 @@ document.addEventListener("hackulean:hub-restored", () => {
   applyCurrentStage(restoredMap);
   document.querySelector(".shell").inert = false;
   initializeAmbientStageGrid(Boolean(restoredMap["08-metapuzzle-2"]));
+}, { once: true });
+
+document.addEventListener("hackulean:spider-fight-cleared", () => {
+  const restoredMap = readCompletionMap();
+  applyCompletionStatus(restoredMap);
+  applyPrerequisiteLocks(restoredMap);
+  applyPuzzleCounts();
+  applyCurrentStage(restoredMap);
+  window.HackuleanSecretReplay.show(document.querySelector(".shell"));
 }, { once: true });
 
 if (independentRoot) window.HackuleanIndependentRoot.enter(secretRootPhase === "independent-banner");

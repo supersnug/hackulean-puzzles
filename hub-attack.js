@@ -26,6 +26,7 @@
     const actor = document.createElement("div");
     actor.className = "hub-attack-spider hk-spider-sprite";
     actor.classList.toggle("hk-spider-glowing", glowing);
+    actor.setAttribute("aria-hidden", "true");
     actor.innerHTML = window.HackuleanSpiderFinale.spiderMarkup;
     position(actor, point);
     layer.append(actor);
@@ -47,15 +48,18 @@
 
   async function removeElement(node) {
     node.classList.add("hub-attack-breaking");
+    let breakup;
     if (!reducedMotion()) {
-      await node.animate([
+      breakup = node.animate([
         { clipPath: "inset(0)", transform: "none" },
         { clipPath: "inset(5% 0 20%)", transform: "translateX(12px) skewX(-8deg)" },
         { clipPath: "inset(45% 0)", transform: "translateX(-14px) skewX(12deg)" },
         { clipPath: "inset(50% 0)", transform: "none" },
-      ], { duration: 410, easing: "steps(2, end)", fill: "forwards" }).finished;
+      ], { duration: 410, easing: "steps(2, end)", fill: "forwards" });
+      await breakup.finished;
     }
     node.style.visibility = "hidden";
+    breakup?.cancel();
   }
 
   async function escalateRed() {
@@ -74,7 +78,7 @@
         if (remaining > 0) await wait(Math.min(remaining, 1950 - 1690 * elapsed / duration));
       }
     }
-    red();
+    return red();
   }
 
   const gridStep = 23;
@@ -177,7 +181,40 @@
     actor.classList.remove("hub-attack-draining");
   }
 
-  async function showGrid(shell, layer, leader, settled = false) {
+  async function restoreHub(shell, layer, point, restoreAttack) {
+    const sceneStyle = getComputedStyle(document.body);
+    const veil = document.createElement("div");
+    veil.className = "hub-attack-restoring-grid";
+    veil.setAttribute("aria-hidden", "true");
+    veil.style.backgroundImage = sceneStyle.backgroundImage;
+    veil.style.backgroundSize = sceneStyle.backgroundSize;
+    veil.style.setProperty("--hub-restore-x", `${point.x}px`);
+    veil.style.setProperty("--hub-restore-y", `${point.y}px`);
+    layer.replaceChildren(veil);
+    restoreAttack?.();
+    for (const node of shell.querySelectorAll(".hub-attack-breaking")) {
+      node.classList.remove("hub-attack-breaking");
+      node.style.removeProperty("visibility");
+    }
+    save("complete");
+    document.body.classList.remove("hub-attack-grid-only");
+    shell.inert = true;
+    shell.hidden = false;
+    document.dispatchEvent(new Event("hackulean:spider-fight-cleared"));
+    if (!reducedMotion()) {
+      const radius = Math.hypot(Math.max(point.x, innerWidth - point.x), Math.max(point.y, innerHeight - point.y));
+      await veil.animate([
+        { "--hub-restore-radius": "0px" },
+        { "--hub-restore-radius": `${radius + 28}px` },
+      ], { duration: 2100, easing: "ease-in-out", fill: "forwards" }).finished;
+    }
+    layer.remove();
+    document.documentElement.classList.remove("hub-attack-no-scroll");
+    shell.inert = false;
+    (shell.querySelector(".secret-replay-button") ?? document.querySelector(".secret-replay-exit"))?.focus({ preventScroll: true });
+  }
+
+  async function showGrid(shell, layer, leader, settled = false, restoreAttack) {
     document.body.classList.add("hub-attack-grid-only");
     document.documentElement.classList.add("hub-attack-no-scroll");
     shell.hidden = true;
@@ -206,12 +243,10 @@
       save("aftershock");
     }
     tileEvents.abort();
-    const [{ mountBoss }] = await Promise.all([import("./hub-boss.js?v=21"), clearTiles(layer)]);
+    const [{ mountBoss }] = await Promise.all([import("./hub-boss.js?v=22"), clearTiles(layer)]);
     if (signal.aborted) return;
-    const intro = mountBoss(layer, actor, () => {
-      save("complete");
-      location.replace("/");
-    }, () => events.abort());
+    layer.removeAttribute("aria-hidden");
+    const intro = mountBoss(layer, actor, point => restoreHub(shell, layer, point, restoreAttack), () => events.abort());
     const lowerEdge = () => intro.getBoundingClientRect().top - 36;
     const start = center(actor);
     start.y = Math.max(32, Math.min(lowerEdge(), start.y));
@@ -231,7 +266,9 @@
     save("started");
     shell.inert = true;
     card.classList.add("hub-attack-trigger");
-    card.querySelector(".puzzle-title").textContent = "SPIDER ATTACK";
+    const title = card.querySelector(".puzzle-title");
+    const originalTitle = title.textContent;
+    title.textContent = "SPIDER ATTACK";
     window.HackuleanSpiderFinale.glitchPuzzleCard(card);
     await wait(3000);
     const layer = makeLayer();
@@ -248,7 +285,7 @@
       return { actor, point, side };
     }));
 
-    await escalateRed();
+    const restoreRed = await escalateRed();
     window.scrollTo({ top: 0, behavior: reducedMotion() ? "instant" : "smooth" });
     if (!reducedMotion()) await wait(1000);
     const icon = shell.querySelector("#stage-widget-icon");
@@ -287,7 +324,11 @@
       from = to;
     }
     save("grid");
-    void showGrid(shell, layer, leader);
+    void showGrid(shell, layer, leader, false, () => {
+      restoreRed();
+      card.classList.remove("hub-attack-trigger");
+      title.textContent = originalTitle;
+    });
   }
 
   function mount(stopGlitches) {

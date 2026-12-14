@@ -26,37 +26,41 @@ function load() {
   return { chapter: 0, draft: null, boost: 0 };
 }
 
-function scatterSpider(work, actor) {
+function scatterSpider(work, actor, point) {
   const svg = actor.querySelector("svg");
   const source = svg.querySelector("path").getAttribute("d").match(/M[^M]+/g);
-  const parts = source.map((d, index) => ({ d, at: 1 + index * 1.35 }));
+  const parts = source.map((d, index) => ({ d, at: 1 + index % 4 * 2.25 + (index >= 4 ? .5 : 0) }));
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 340;
+  canvas.style.left = `${point.x}px`;
+  canvas.style.top = `${point.y}px`;
   canvas.className = "hub-boss-disintegrate";
   canvas.setAttribute("aria-label", "The spider disintegrates from its legs inward.");
   const ctx = canvas.getContext("2d");
   work.append(canvas);
   const particles = [];
   function particle(x, y, at) {
-    particles.push({ x, y, at, dx: (Math.random() - .5) * 72, dy: (Math.random() - .65) * 68,
-      life: 2.4 + Math.random() * 4.1, size: .25 + Math.random() * .8 });
+    const angle = Math.atan2(y - 32, x - 32) + (Math.random() - .5) * 1.4;
+    const speed = 28 + Math.random() * 100;
+    particles.push({ x, y, at, dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed,
+      life: 2.4 + Math.random() * 4.1, size: .7 + Math.random() * 1.7 });
   }
   parts.forEach(part => {
     const path = document.createElementNS(svg.namespaceURI, "path");
     path.setAttribute("d", part.d);
     const length = path.getTotalLength();
-    for (let index = 0; index < 55; index++) {
-      const { x, y } = path.getPointAtLength(length * index / 55);
-      particle(x, y, part.at + (1 - index / 55) * 1.5 + Math.random() * .6);
-    }
-    part.path = new Path2D(part.d);
+    part.points = Array.from({ length: 65 }, (_, index) => {
+      const { x, y } = path.getPointAtLength(length * index / 64);
+      particle(x, y, part.at + (1 - index / 64) * 2.7);
+      return { x, y };
+    });
   });
   for (let index = 0; index < 410; index++) {
     const angle = Math.random() * Math.PI * 2;
     const radius = Math.sqrt(Math.random());
     const head = index < 95;
     particle(32 + Math.cos(angle) * radius * (head ? 8 : 11),
-      (head ? 18 : 36) + Math.sin(angle) * radius * (head ? 8 : 16), 12.7 + Math.random() * 3.8);
+      (head ? 18 : 36) + Math.sin(angle) * radius * (head ? 8 : 16), (head ? 11.5 : 13.6) + Math.random() * 4.2);
   }
   return new Promise(resolve => {
     let start;
@@ -65,20 +69,32 @@ function scatterSpider(work, actor) {
       const time = (now - start) / 1000;
       ctx.clearRect(0, 0, 340, 340);
       ctx.save();
-      ctx.translate(42, 42);
-      ctx.scale(4, 4);
-      ctx.strokeStyle = ctx.fillStyle = "#ff4d70";
+      ctx.translate(138, 138);
+      ctx.strokeStyle = ctx.fillStyle = "#ff3434";
+      ctx.shadowColor = "#e9344e";
+      ctx.shadowBlur = 7;
       ctx.lineWidth = 3;
       for (const part of parts) {
-        ctx.globalAlpha = Math.max(0, Math.min(1, (part.at + 2 - time) / 2));
-        ctx.stroke(part.path);
+        const remaining = Math.max(0, Math.min(1, (part.at + 2.7 - time) / 2.7));
+        if (!remaining) continue;
+        const step = remaining * 64;
+        const index = Math.floor(step);
+        const last = part.points[index];
+        const next = part.points[Math.ceil(step)];
+        const fraction = step - index;
+        ctx.beginPath();
+        for (let i = 0; i <= index; i++) ctx.lineTo(part.points[i].x, part.points[i].y);
+        ctx.lineTo(last.x + (next.x - last.x) * fraction, last.y + (next.y - last.y) * fraction);
+        ctx.stroke();
       }
-      const remaining = Math.max(0, Math.min(1, (16.5 - time) / 3.8));
-      ctx.globalAlpha = remaining;
-      ctx.beginPath();
-      ctx.ellipse(32, 36, 11 * remaining, 16 * remaining, 0, 0, Math.PI * 2);
-      ctx.ellipse(32, 18, 8 * remaining, 8 * remaining, 0, 0, Math.PI * 2);
-      ctx.fill();
+      for (const [y, rx, ry, ends] of [[18, 8, 8, 15.7], [36, 11, 16, 17.8]]) {
+        const remaining = Math.max(0, Math.min(1, (ends - time) / 4.2));
+        ctx.beginPath();
+        ctx.ellipse(32, y, rx * remaining, ry * remaining, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#ff7190";
+      ctx.shadowBlur = 3;
       for (const mote of particles) {
         const age = time - mote.at;
         if (age < 0 || age >= mote.life) continue;
@@ -88,7 +104,7 @@ function scatterSpider(work, actor) {
       }
       ctx.restore();
       if (time < 20) requestAnimationFrame(render);
-      else resolve();
+      else resolve(point);
     }
     requestAnimationFrame(render);
   });
@@ -139,12 +155,17 @@ export function mountBoss(layer, actor, finish, stopRoaming) {
     chapter.textContent = `SPIDER FIGHT · ${Math.min(chapters.length, state.chapter + 1)} / ${chapters.length}`;
     const entry = chapters[state.chapter];
     if (!entry) {
+      scene.classList.add("hub-boss-ending");
       heading.textContent = "The Spider Breaks";
       note.textContent = "The last relay has cut its connection to the grid.";
       music.setMode("victory");
-      void scatterSpider(work, actor).then(() => {
+      const point = {
+        x: parseFloat(actor.style.left) || innerWidth / 2,
+        y: parseFloat(actor.style.top) || innerHeight / 2,
+      };
+      void scatterSpider(work, actor, point).then(async origin => {
+        await finish(origin);
         music.stop();
-        finish();
       });
       heading.focus();
       return;

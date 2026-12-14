@@ -131,7 +131,7 @@ body.hub-attack-grid-only::before { display: none; }
   cursor: pointer;
 }
 .hub-boss button:disabled { opacity: .55; cursor: default; }
-.hub-boss-disintegrate, .hub-boss-spectrum { display: block; max-width: 100%; margin: auto; }
+.hub-boss-spectrum { display: block; max-width: 100%; margin: auto; }
 .hub-boss-fighting {
   padding: 0;
   overflow: hidden;
@@ -167,7 +167,46 @@ body.hub-attack-grid-only::before { display: none; }
 }
 .hub-boss-fighting .hub-boss-vitals { bottom: 4px; }
 .hub-boss-fighting .hub-boss-feedback { bottom: 40px; }
-.hub-boss-disintegrate { width: min(100%, 340px); }
+.hub-boss-ending {
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+.hub-boss-ending :is(.hub-boss-panel, .hub-boss-work) { display: contents; }
+.hub-boss-ending header {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  width: min(600px, calc(100% - 28px));
+  translate: -50%;
+  text-align: center;
+  text-shadow: 0 2px 8px #140006;
+}
+.hub-boss-ending :is(.hub-boss-controls, .hub-boss-feedback) { display: none; }
+.hub-boss-disintegrate {
+  position: fixed;
+  width: 340px;
+  height: 340px;
+  translate: -50% -50%;
+}
+
+@property --hub-restore-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.hub-attack-restoring-grid {
+  position: fixed;
+  inset: 0;
+  mask-image: radial-gradient(
+    circle at var(--hub-restore-x) var(--hub-restore-y),
+    transparent var(--hub-restore-radius),
+    black calc(var(--hub-restore-radius) + 26px)
+  );
+}
+
 .hub-boss-spectrum { width: 100%; border: 1px solid #82475d; }
 .hub-boss-vitals { color: #f6bed0; text-align: center; margin: 4px 0; }
 .hub-boss-pad { display: grid; grid-template-columns: repeat(3, minmax(36px, auto)); gap: 3px; }
