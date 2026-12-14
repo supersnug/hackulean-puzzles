@@ -51,20 +51,21 @@
     grid.append(spider);
     document.body.append(grid);
     if (instant) {
-      desktop.querySelectorAll(".pid-top,.pid-workarea,.pid-notice,.pid-taskbar").forEach((part, i) => {
-        part.classList.add("pdr-fall");
-        part.style.setProperty("--pdr-delay", "0ms");
-      });
-      desktop.querySelectorAll(".pdr-fall").forEach(part => { part.getAnimations().forEach(a => { try { a.pause(); a.currentTime = 1300; } catch (_) {} }); });
+      desktop.hidden = true;
       grid.classList.add("pdr-settled");
       spider.getAnimations().forEach(a => a.cancel());
     } else {
-      desktop.querySelectorAll(".pid-top,.pid-workarea,.pid-notice,.pid-taskbar").forEach((part, i) => {
-        part.classList.add("pdr-fall");
+      const fallenDesktop = desktop;
+      const parts = [...fallenDesktop.querySelectorAll(".pid-top,.pid-workarea,.pid-notice,.pid-taskbar")];
+      parts.forEach((part, i) => {
         part.style.setProperty("--pdr-delay", `${i * 90}ms`);
         part.style.setProperty("--pdr-spin", i % 2 ? "-9deg" : "9deg");
       });
-      setTimeout(() => desktop.querySelector(".pdr-cracks")?.remove(), 1400);
+      const falling = parts.flatMap(part => part.getAnimations()).map(animation => animation.finished);
+      void Promise.allSettled(falling).then(() => {
+        fallenDesktop.hidden = true;
+        fallenDesktop.querySelector(".pdr-cracks")?.remove();
+      });
       requestAnimationFrame(() => grid.classList.add("pdr-settled"));
     }
     window.HackuleanSpiderHunt.maybeBegin();
