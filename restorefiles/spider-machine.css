@@ -1,0 +1,30 @@
+.sm-scene { position: absolute; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+.sm-flickering { animation: sm-flicker 1.3s steps(1) infinite; }
+@keyframes sm-flicker { 0%, 18%, 31%, 57%, 80%, 100% { filter: brightness(1); } 8%, 24%, 62% { filter: brightness(.18); } 42%, 90% { filter: brightness(.55); } }
+.sm-download { width: 230px; min-height: 80px; padding: 14px; border: 4px outset #ffd86f; border-radius: 6px; background: #aa7514; color: white; font: bold 20px Arial, sans-serif; text-shadow: 1px 2px #000; opacity: 1; }
+.sm-cover { position: absolute; z-index: 4; left: calc(50% - 115px); bottom: 18px; pointer-events: auto; cursor: pointer; }
+.sm-cover-dropping { animation: sm-land 1.4s ease-in both; }
+.sm-cover-falling { animation: sb-fall 1.4s ease-in forwards; }
+@keyframes sm-land { 0% { transform: translateY(-110vh) rotate(-25deg); } 80% { transform: translateY(0) rotate(5deg); } 90% { transform: translateY(-15px) rotate(-3deg); } 100% { transform: none; } }
+.sm-machine { position: absolute; bottom: 18px; left: calc(50% - 110px); width: 220px; height: 95px; border: 5px ridge #718781; border-radius: 8px; background: repeating-linear-gradient(90deg,#13251f 0 8px,#26392f 9px 11px); padding: 8px; text-align: center; color: #9affb5; box-shadow: 0 0 15px #000; }
+.sm-machine[hidden] { display: none; }
+.sm-machine-falling { animation: sb-fall 1.4s ease-in forwards; }
+.sm-machine-lights { color: #ff764f; font: 10px monospace; letter-spacing: 18px; }
+.sm-machine output { display: block; padding: 4px; background: #031009; font: 11px monospace; }
+.sm-hatch { margin: 7px auto 0; width: 65px; height: 12px; background: #000; border: 2px inset #8a9991; }
+.sm-spider { width: 48px; height: 48px; z-index: 5; }
+.sm-jumping { animation: sm-jump .5s ease-out; }
+@keyframes sm-jump { from { transform: translate(calc(-50% + var(--jump-x)), calc(-50% + var(--jump-y))) scale(.4); } 60% { transform: translate(-50%,-85%) scale(1.2); } to { transform: translate(-50%,-50%); } }
+.sm-tugged { animation: sm-tug .3s ease-in-out infinite alternate; }
+@keyframes sm-tug { to { translate: 2px -2px; } }
+.sm-hazard { position: absolute; left: 0; top: 0; width: 170px; min-height: 65px; z-index: 8; font-size: 15px; pointer-events: none; }
+.sm-switch { position: absolute; z-index: 10; pointer-events: auto; width: 90px; height: 30px; border: 3px ridge #829086; background: #341712; color: #ff9d85; font: bold 14px monospace; cursor: pointer; }
+.sm-switch::before { content: ""; display: inline-block; vertical-align: middle; width: 20px; height: 18px; margin-right: 10px; background: #aaa; border: 2px outset #eee; }
+.sm-switch[aria-checked="true"] { background: #133c22; color: #9affb5; opacity: 1; }
+.sm-cage { position: absolute; z-index: 7; width: 72px; height: 72px; transform: translate(-50%,-50%); border: 5px ridge #a3aaa8; border-radius: 9px 9px 0 0; background: repeating-linear-gradient(90deg,transparent 0 10px,#7f8a84 10px 14px); box-shadow: 0 4px 7px #000; }
+.sm-cage::after { content: ""; position: absolute; top: 30%; left: 0; right: 0; height: 5px; background: #9daaa3; }
+.sm-cage-dropping { animation: sm-cage-drop .7s ease-in both; }
+@keyframes sm-cage-drop { from { transform: translate(-50%,-120vh); } to { transform: translate(-50%,-50%); } }
+.sm-captured svg g { animation-duration: 1.5s; }
+.sm-hit { box-shadow: inset 0 0 90px #ff3434; }
+@media (prefers-reduced-motion: reduce) { .sm-flickering { animation: none; filter: brightness(.7); } .sm-tugged { animation: none; } }

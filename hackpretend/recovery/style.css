@@ -85,6 +85,187 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.secret-restart-slot {
+  position: relative;
+  display: inline-grid;
+}
+
+.secret-restart-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.secret-restart-board img { display: block; width: 100%; height: 100%; }
+.secret-restart-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.secret-restart-slot #restart-btn { position: relative; }
+
+.secret-restart-falling {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.secret-restart-smoke {
+  position: fixed;
+  z-index: 3;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 38%, #d4e0dfbd, transparent 61%),
+    radial-gradient(circle at 63% 58%, #728997d9, transparent 59%),
+    radial-gradient(circle, #a6aeb3be, transparent 68%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+html.circuit-zoom-active { overflow: hidden; }
+
+.circuit-zoom {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  outline: none;
+}
+
+.circuit-zoom-layer {
+  position: absolute;
+  inset: 0;
+  contain: paint;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.circuit-zoom-layer :is(svg, img) { display: block; width: 100%; height: 100%; }
+
+.circuit-game {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(740px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(14px, 3vw, 25px);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: #091825f5;
+  box-shadow: 0 0 40px #000a;
+}
+
+.circuit-game header p {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: .73rem;
+  letter-spacing: .08em;
+}
+
+.circuit-game h1 { font-size: clamp(1.2rem, 4vw, 1.8rem); }
+.circuit-instructions { color: var(--muted); line-height: 1.4; }
+.circuit-work { display: grid; gap: 12px; }
+.circuit-feedback { min-height: 1.3em; color: var(--accent-2); margin: 10px 0 6px; }
+.circuit-actions, .circuit-instruction-tray { display: flex; flex-wrap: wrap; gap: 8px; }
+.circuit-game button[aria-pressed="true"] { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.circuit-inlay-layout { display: flex; flex-wrap: wrap; gap: 14px; align-items: start; }
+.circuit-inlay {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, 320px);
+}
+
+.circuit-inlay button { padding: 0; aspect-ratio: 1; border-radius: 4px; min-width: 0; }
+.circuit-inlay button:disabled { visibility: hidden; }
+.circuit-inlay button[data-die]:not([data-die=""]) { background: var(--die-color); color: #07141c; }
+.circuit-inlay button[data-preview="true"] { outline: 2px dashed var(--accent-2); outline-offset: -4px; }
+[data-die="A"] { --die-color: #8dd6c0; }
+[data-die="B"] { --die-color: #f6bb77; }
+[data-die="C"] { --die-color: #b8a6eb; }
+[data-die="D"] { --die-color: #f0949d; }
+[data-die="E"] { --die-color: #90c4ec; }
+[data-die="F"] { --die-color: #c1d27c; }
+
+.circuit-die-tray { display: grid; grid-template-columns: repeat(3, minmax(55px, 1fr)); gap: 6px; }
+.circuit-die-tray button { display: grid; justify-items: center; align-content: start; gap: 5px; padding: 6px; }
+.circuit-die-tray button[data-placed="true"] { opacity: .68; }
+.circuit-die-shape { display: grid; gap: 1px; }
+.circuit-die-shape i { background: var(--die-color); border-radius: 1px; }
+.circuit-die-shape .circuit-die-pin { box-shadow: inset 0 0 0 2px #fff5ce; }
+
+.circuit-bond-field {
+  position: relative;
+  width: min(100%, 490px);
+  aspect-ratio: 1.6;
+  margin: auto;
+  background: repeating-linear-gradient(90deg, #163d412e 0 1px, transparent 1px 26px), #061f29;
+  border: 1px solid #427a81;
+}
+.circuit-bond-field svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.circuit-bond-field line { stroke: #f1c16f; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.circuit-bond-field button {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  width: clamp(22px, 6vw, 36px);
+  aspect-ratio: 1;
+  padding: 0;
+  background: #142838;
+}
+.circuit-bond-field button[data-aligned="true"] { color: var(--ok); border-color: var(--ok); }
+.circuit-bond-field button[data-over="true"] { color: var(--bad); border-color: var(--bad); }
+
+.circuit-readings-scroll { overflow: auto; max-height: 285px; border: 1px solid #376071; }
+.circuit-readings { width: 100%; border-collapse: collapse; font-size: .82rem; text-align: left; }
+.circuit-readings th, .circuit-readings td { padding: 5px 8px; border-bottom: 1px solid #2c4551; }
+.circuit-readings th { position: sticky; top: 0; background: #142a3b; color: var(--muted); }
+.circuit-readings td[data-matches="true"] { color: var(--ok); background: #183c35; }
+.circuit-readings td[data-matches="false"] { color: var(--bad); background: #421c29; }
+.circuit-readings button { padding: 4px 8px; }
+.circuit-game select {
+  padding: 5px;
+  color: var(--text);
+  border: 1px solid #599ab1;
+  background: #102838;
+  font: inherit;
+}
+.circuit-gate-bank, .circuit-probe-pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(83px, 1fr));
+  gap: 7px;
+}
+.circuit-gate-bank label { display: grid; gap: 4px; color: var(--muted); font-size: .8rem; }
+.circuit-probe-pads { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.circuit-probe-pads button { padding: 7px; }
+.circuit-probe-pads button[data-highlighted="true"] { background: #3b6769; }
+.circuit-instruction-tray { min-height: 36px; padding: 7px; border: 1px solid #376071; }
+.circuit-instruction-tray button { padding: 6px 9px; }
+
+.circuit-root-preview, .circuit-restored {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.circuit-root-preview { z-index: 29; border: 0; pointer-events: none; background: #08131d; }
+.circuit-restored {
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 40%, #133438, #08131d 72%);
+}
+.circuit-restored p:first-child { color: var(--accent); letter-spacing: .12em; font-size: .76rem; }
+.circuit-restored h1 { font-size: clamp(2rem, 7vw, 4.8rem); }
+.circuit-restored p:last-child { margin-bottom: 0; color: var(--muted); }
+
 .status {
   min-height: 1.4em;
   margin-top: 12px;

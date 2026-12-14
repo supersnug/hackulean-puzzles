@@ -1,0 +1,20 @@
+.hackpretend-theme {
+  --bg-1: #07121f;
+  --bg-2: #111827;
+  --grid: rgba(46, 196, 182, 0.12);
+  --card: rgba(4, 17, 29, 0.86);
+  --accent: #2ec4b6;
+  --accent-2: #ff9f1c;
+  --ok: #7ef29a;
+  --bad: #ff6b6b;
+  --text: #e6f6ff;
+  --muted: #8eb7c8;
+  color: var(--text);
+  font-family: "Courier New", Courier, monospace;
+  background:
+    linear-gradient(90deg, transparent 24%, var(--grid) 25%, var(--grid) 26%, transparent 27%, transparent 74%, var(--grid) 75%, var(--grid) 76%, transparent 77%),
+    linear-gradient(0deg, transparent 24%, var(--grid) 25%, var(--grid) 26%, transparent 27%, transparent 74%, var(--grid) 75%, var(--grid) 76%, transparent 77%),
+    radial-gradient(circle at 18% 18%, #17324a 0%, transparent 45%),
+    linear-gradient(135deg, var(--bg-1), var(--bg-2));
+  background-size: 46px 46px, 46px 46px, auto, auto;
+}

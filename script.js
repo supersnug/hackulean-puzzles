@@ -1,5 +1,6 @@
 const COMPLETION_STORE_KEY = "hackulean_puzzle_completion_map";
 const COMPLETION_SIGNAL = "puzzle_completed";
+let corruptionStageTimer = 0;
 
 function readCompletionMap() {
   const raw = localStorage.getItem(COMPLETION_STORE_KEY);
@@ -26,14 +27,22 @@ function applyCompletionStatus(map) {
 
   cards.forEach((card) => {
     const puzzleId = card.dataset.puzzleId;
-    if (!puzzleId || !map[puzzleId]) return;
+    const recovery = window.HackuleanRecoveryState;
+    const recovered = (puzzleId === "01-hackpretend" && recovery.isPuzzleOneRecovered()) ||
+      (puzzleId === "09-knowledge-test" && window.HackuleanHubAttack.isComplete()) ||
+      (puzzleId === "02-destroydatabase" && recovery.isPuzzleTwoRecovered()) ||
+      (puzzleId === "03-restorefiles" && recovery.isPuzzleThreeRecovered()) ||
+      (puzzleId === "05-fixcorruption" && recovery.isPuzzleFiveRecovered()) ||
+      (puzzleId === "06-manage-database" && recovery.isPuzzleSixRecovered()) ||
+      (puzzleId === "07-defeat-hackers" && recovery.isPuzzleSevenRecovered());
+    if (!puzzleId || (!map[puzzleId] && !recovered)) return;
 
     const state = card.querySelector(".puzzle-state");
     if (!state) return;
 
-    state.textContent = "PUZZLE COMPLETE";
+    state.textContent = recovered ? "RECOVERED" : "PUZZLE COMPLETE";
     state.classList.add("puzzle-state-complete");
-    card.classList.add("puzzle-card-complete");
+    if (map[puzzleId]) card.classList.add("puzzle-card-complete");
   });
 }
 
@@ -75,7 +84,7 @@ function applyPrerequisiteLocks(map) {
     card.removeAttribute("aria-disabled");
     card.removeAttribute("tabindex");
     if (title && card.dataset.unlockedTitle) title.textContent = card.dataset.unlockedTitle;
-    if (state && !card.classList.contains("puzzle-card-complete")) state.textContent = "ENTER";
+    if (state && !state.classList.contains("puzzle-state-complete")) state.textContent = "ENTER";
     if (description) {
       description.textContent = card.dataset.unlockedDescription
         || "The first three missions hide a larger secret. Cross the checkpoint to begin Metapuzzle 1.";
@@ -91,6 +100,7 @@ function applyPuzzleCounts() {
 }
 
 function applyCurrentStage(map) {
+  window.clearInterval(corruptionStageTimer);
   const widget = document.querySelector(".stage-widget");
   const icon = document.getElementById("stage-widget-icon");
   const stage = document.getElementById("current-stage");
@@ -101,6 +111,10 @@ function applyCurrentStage(map) {
 
   document.body.classList.toggle("stage-two-active", isStageTwo);
   document.body.classList.toggle("stage-three-active", isStageThree);
+  if (!window.HackuleanKnowledge.isCorrupted()) {
+    document.body.classList.remove("network-corrupted");
+    widget.classList.remove("stage-corrupted", "stage-unstable");
+  }
 
   if (window.HackuleanKnowledge.isCorrupted()) {
     document.body.classList.add("network-corrupted");
@@ -113,8 +127,8 @@ function applyCurrentStage(map) {
       stage.textContent = `STAGE ${symbol}`;
     };
     corruptStage();
-    const timer = window.setInterval(corruptStage, 100);
-    window.addEventListener("pagehide", () => window.clearInterval(timer), { once: true });
+    corruptionStageTimer = window.setInterval(corruptStage, 100);
+    window.addEventListener("pagehide", () => window.clearInterval(corruptionStageTimer), { once: true });
     return;
   }
 
@@ -160,9 +174,8 @@ function preventLockedNavigation(event) {
 
 function processCompletionSignal() {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("signal") !== COMPLETION_SIGNAL) return "";
-
-  const puzzleId = params.get("puzzle");
+  const pendingPuzzle = window.HackuleanRootOnboarding.pendingPuzzle();
+  const puzzleId = params.get("signal") === COMPLETION_SIGNAL ? params.get("puzzle") : pendingPuzzle;
   if (!puzzleId) return "";
 
   const completionMap = readCompletionMap();
@@ -234,7 +247,7 @@ function initializeAmbientStageGrid(isStageThree = false) {
   };
 
   const lightCells = () => {
-    if (!cells.length) return;
+    if (!cells.length || document.body.classList.contains("hub-attack-grid-only")) return;
     const count = Math.min(cells.length, (isStageThree ? 30 : 12) + Math.floor(Math.random() * (isStageThree ? 35 : 17)));
     const indexes = new Set();
     while (indexes.size < count) indexes.add(Math.floor(Math.random() * cells.length));
@@ -269,7 +282,17 @@ function showCorruptionError() {
   });
 }
 
-if (window.HackuleanKnowledge.read().phase === "recovery") {
+const secretRootPhase = window.HackuleanRecoveryState.secretRootPhase();
+const independentRoot = secretRootPhase === "independent-banner" || secretRootPhase === "independent";
+if (independentRoot) window.HackuleanRecoveryState.finishPuzzleTwo();
+if (secretRootPhase && !independentRoot) {
+  if (secretRootPhase === "hub") {
+    const completionMap = readCompletionMap();
+    applyCompletionStatus(completionMap);
+    applyPrerequisiteLocks(completionMap);
+  }
+  window.HackuleanSecretRoot.show(secretRootPhase);
+} else if (window.HackuleanKnowledge.read().phase === "recovery") {
   window.HackuleanCorruptionUI.showRecovery();
 } else if (["stopping", "hub-collapse"].includes(window.HackuleanKnowledge.read().phase)) {
   window.HackuleanCorruptionUI.startHubCollapse();
@@ -301,10 +324,33 @@ const puzzleCards = document.querySelectorAll(".puzzle-card");
 puzzleCards.forEach((card, index) => {
   window.setTimeout(() => {
     card.classList.add("revealed");
+    if (!independentRoot && !window.HackuleanRecoveryState.isPuzzleOneRecovered() &&
+        card.dataset.puzzleId === window.HackuleanRecoveryState.hubCluePuzzle() && completionMap["09-knowledge-test"]) {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        observer.disconnect();
+        window.HackuleanSpiderFinale.glitchPuzzleCard(card);
+      }, { threshold: .5 });
+      observer.observe(card);
+      window.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+    }
   }, 70 * index);
 });
 
-if (window.HackuleanSpiderFinale.read().stage === "victory") window.HackuleanSpiderFinale.restoreHub();
+document.addEventListener("hackulean:hub-restored", () => {
+  const restoredMap = readCompletionMap();
+  document.querySelectorAll(".sf-restored").forEach(card => card.classList.remove("sf-restored"));
+  applyCompletionStatus(restoredMap);
+  applyPrerequisiteLocks(restoredMap);
+  applyPuzzleCounts();
+  applyCurrentStage(restoredMap);
+  document.querySelector(".shell").inert = false;
+  initializeAmbientStageGrid(Boolean(restoredMap["08-metapuzzle-2"]));
+}, { once: true });
+
+if (independentRoot) window.HackuleanIndependentRoot.enter(secretRootPhase === "independent-banner");
+else if (window.HackuleanSpiderFinale.read().stage === "victory") window.HackuleanSpiderFinale.restoreHub();
 else if (isOverrun) window.HackuleanCorruptionUI.showOverrunHub();
+else window.HackuleanRootOnboarding.revealRoot();
 
 }

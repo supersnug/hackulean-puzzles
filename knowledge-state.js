@@ -34,6 +34,10 @@
   }
 
   function isCorrupted() { return !["quiz", "restored"].includes(read().phase); }
+  function reset() {
+    memory = { phase: "quiz", question: 0 };
+    try { localStorage.removeItem(KEY); } catch (_) {}
+  }
   function url(path = "") { return new URL(path, root).href; }
 
   function blockMetapuzzle() {
@@ -57,7 +61,7 @@
     container.append(title, message, back);
   }
 
-  window.HackuleanKnowledge = Object.freeze({ read, save, isCorrupted, url, blockMetapuzzle, showFailure });
+  window.HackuleanKnowledge = Object.freeze({ read, save, reset, isCorrupted, url, blockMetapuzzle, showFailure });
   const initiallyCorrupted = isCorrupted();
   const refreshIfChanged = () => {
     if (isCorrupted() !== initiallyCorrupted) location.reload();

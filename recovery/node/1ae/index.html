@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="/secret-replay.js?v=2"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recovery Node 1AE - HacKulean Puzzles</title>
+    <link rel="stylesheet" href="../../../style.css" />
+    <link rel="stylesheet" href="recovery.css?v=2" />
+    <link rel="stylesheet" href="../../../spider-finale.css" />
+    <link rel="stylesheet" href="../../../spider-sprite.css?v=2" />
+    <link rel="stylesheet" href="chamber.css?v=4" />
+    <script src="../../../recovery-state.js?v=network-3" defer></script>
+    <script src="../../../recovery-run.js?v=2" defer></script>
+    <script src="../../../spider-finale.js?v=recovered-clue-11" defer></script>
+    <script src="chamber-boards.js?v=7" defer></script>
+    <script src="../../../movement-keys.js?v=1" defer></script>
+    <script src="chamber-arena.js?v=4" defer></script>
+    <script src="chamber.js?v=5" defer></script>
+    <script src="recovery.js?v=13" defer></script>
+  </head>
+  <body class="recovery-node">
+    <main class="node-console" aria-labelledby="recovery-title">
+      <header class="node-header">
+        <span>HacKulean Puzzles</span>
+        <span>NODE 1AE</span>
+      </header>
+      <section class="node-display">
+        <p class="node-kicker">LOCAL RECOVERY INTERFACE</p>
+        <h1 id="recovery-title">RECOVERY</h1>
+        <dl class="node-status">
+          <dt>Node</dt>
+          <dd>1AE</dd>
+          <dt>Interface</dt>
+          <dd>Online</dd>
+          <dt>Mode</dt>
+          <dd id="node-mode">Standby</dd>
+        </dl>
+        <p id="node-prompt" class="node-prompt" role="status">Awaiting recovery instructions.</p>
+        <div id="node-network" hidden>
+          <button id="enable-network" class="node-connect" type="button" aria-controls="recovery-log">ENABLE NETWORK CONNECTION</button>
+          <section id="recovery-log" class="node-log" aria-labelledby="log-title" hidden>
+            <h2 id="log-title">Connection log</h2>
+            <div id="log-entries" class="node-log-entries" role="log" aria-labelledby="log-title"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

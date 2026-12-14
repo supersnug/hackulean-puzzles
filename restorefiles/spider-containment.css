@@ -1,0 +1,32 @@
+.sc-alarm { position: absolute; z-index: 30; inset: 0; background: linear-gradient(90deg,#ff151548,transparent 35%,transparent 65%,#ff151548); box-shadow: inset 0 0 90px #ff171788; pointer-events: none; animation: sc-alarm 1.2s ease-in-out infinite; }
+@keyframes sc-alarm { 50% { opacity: .08; } }
+.sc-status { position: absolute; z-index: 32; top: 10px; left: 12px; right: 12px; text-align: center; color: #ffb7ad; background: #250500dd; padding: 7px; font: bold 12px monospace; pointer-events: none; }
+.sc-status[hidden] { display: none; }
+.sm-scene[data-containment] .sm-cage[data-spider]:not([data-spider="0"]) { pointer-events: auto; touch-action: none; cursor: grab; }
+.sm-cage.sc-dragging { z-index: 24; cursor: grabbing !important; box-shadow: 0 0 15px #a4ffde; }
+.sc-escapee { color: #ff4242; filter: drop-shadow(0 0 8px red); }
+.sc-edge-target { position: absolute; width: 34px; height: 34px; z-index: 9; border: 3px dashed #ff8165; border-radius: 50%; transform: translate(-50%,-50%); }
+.sc-aim-line { position: absolute; height: 0; border-top: 2px dashed #ff816588; transform-origin: left center; z-index: 4; }
+.sc-laser { z-index: 22; }
+.sc-page-hit { animation: sc-page-hit .55s ease-out; }
+@keyframes sc-page-hit { 20%,60% { translate: -7px 4px; rotate: -.3deg; } 40%,80% { translate: 7px -4px; rotate: .3deg; } }
+.sc-block-impact { animation: sc-block .5s ease-out; }
+@keyframes sc-block { 35% { transform: translate(-50%,-50%) rotate(12deg); box-shadow: 0 0 30px #a4ffde; } }
+.sc-cage-breaking { animation: sc-break .65s forwards; pointer-events: none !important; }
+@keyframes sc-break { to { transform: translate(-50%,-50%) scale(1.8) rotate(35deg); opacity: 0; } }
+.sc-attack-cover { position: absolute; z-index: 15; transform: translate(-50%,-50%); animation: sc-cover-land 1.4s ease-in both; }
+@keyframes sc-cover-land { from { transform: translate(-50%,-120vh) rotate(-25deg); } to { transform: translate(-50%,-50%); } }
+.sc-attack-cover.sc-cover-open { animation: sc-cover-open .8s ease-in forwards; }
+@keyframes sc-cover-open { from { transform: translate(-50%,-50%); } to { transform: translate(-50%,110vh) rotate(45deg); } }
+.sc-attack-machine { position: absolute; z-index: 14; width: 130px; height: 70px; transform: translate(-50%,-50%); border: 5px ridge #758780; background: #17261f; color: #ff7766; text-align: center; font: bold 11px monospace; padding-top: 24px; }
+.sc-barrel { position: absolute; top: -20px; left: 52px; width: 20px; height: 40px; background: #65736a; border: 4px ridge #c5ddd0; }
+.sc-shield { position: absolute; z-index: 20; width: 105px; height: 105px; border: 4px solid #73eaff; border-radius: 50%; background: #67d9ff22; box-shadow: 0 0 22px #73eaff; transform: translate(-50%,-50%); }
+.sc-destroyed { animation: sc-destroy .55s forwards; }
+@keyframes sc-destroy { 40% { filter: brightness(5); scale: 1.4; } to { opacity: 0; scale: 2; } }
+.sc-terminal { position: absolute; z-index: 26; bottom: 20px; left: 5%; right: 5%; height: min(260px,38vh); padding: 12px; border: 2px solid #8cefb2; background: #020e09f5; color: #a4ffbd; font: 13px/1.6 monospace; pointer-events: none; display: flex; flex-direction: column; }
+.sc-terminal header { border-bottom: 1px solid currentColor; padding-bottom: 6px; margin-bottom: 6px; flex: none; }
+.sc-command-log { overflow: hidden; overflow-wrap: anywhere; }
+.sc-terminal-hacked { border-color: #ff657c; }
+.sc-hacked-command { color: #ff7284; text-shadow: 1px 0 #71c7ee; }
+@media (max-width: 500px) { .sc-status { font-size: 10px; } .sc-terminal { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .sc-alarm { animation: none; opacity: .25; } .sc-page-hit { animation: none; } }

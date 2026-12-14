@@ -487,7 +487,7 @@ function triggerLoadingFailure() {
   loadingValue = STUCK_PROGRESS;
   renderLoadingProgress(loadingValue);
 
-  if (mp1Puzzle03IsUnlocked()) {
+  if (!window.HackuleanPuzzleThreeSecret.eligible() && mp1Puzzle03IsUnlocked()) {
     showNotRespondingDialog();
     return;
   }
@@ -609,6 +609,7 @@ function showRecoveryMode() {
   document.body.classList.add("is-crashed");
   crashDump.classList.add("hidden");
   recoveryScreen.classList.remove("hidden");
+  if (window.HackuleanPuzzleThreeSecret.eligible()) window.HackuleanPuzzleThreeSecret.start();
 }
 
 function showDatabaseManagement() {
@@ -1474,11 +1475,22 @@ async function runRemountSequence() {
 remountButton.addEventListener("click", runRemountSequence);
 
 const networkCorrupted = window.HackuleanKnowledge.isCorrupted();
-const cleanDatabaseSaved = !networkCorrupted && cleanDatabaseIsSaved();
-const recoveryModeSaved = !networkCorrupted && recoveryModeIsSaved();
-const mp1AwSnapPending = !networkCorrupted && awSnapIsPending();
+const secretEligible = window.HackuleanPuzzleThreeSecret.eligible();
+const secretAssembled = window.HackuleanPuzzleThreeSecret.assembled();
+const cleanDatabaseSaved = !secretEligible && !networkCorrupted && cleanDatabaseIsSaved();
+const recoveryModeSaved = !secretEligible && !networkCorrupted && recoveryModeIsSaved();
+const mp1AwSnapPending = !secretEligible && !networkCorrupted && awSnapIsPending();
 
-if (mp1AwSnapPending) {
+if (secretEligible && !secretAssembled && !networkCorrupted) {
+  window.HackuleanRecoveryState.showRecoveryArrival(
+    "hackulean_puzzle03_recovery_arrival_seen", "03", "RESTORE FILES // RECOVERY",
+  );
+}
+
+if (secretAssembled) {
+  window.clearInterval(walkTimer);
+  window.HackuleanPuzzleThreeSecret.showSaved();
+} else if (mp1AwSnapPending) {
   showMp1PasswordPrompt();
 } else if (cleanDatabaseSaved) {
   showDatabaseManagement();
@@ -1486,7 +1498,7 @@ if (mp1AwSnapPending) {
   showRecoveryMode();
 }
 
-const loadingTimer = cleanDatabaseSaved || recoveryModeSaved || mp1AwSnapPending
+const loadingTimer = secretAssembled || cleanDatabaseSaved || recoveryModeSaved || mp1AwSnapPending
   ? 0
   : window.setInterval(() => {
     loadingValue = Math.min(STUCK_PROGRESS, loadingValue + 0.7 + Math.random() * 1.8);

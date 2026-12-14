@@ -4,6 +4,7 @@ if (!window.HackuleanKnowledge.isCorrupted() && localStorage.getItem("hackulean_
 
 
 const LOGGED_IN_KEY = "hackpretend_logged_in";
+const { wait, typePanelMessage, showSystemMessage, showLoginCountdown } = window.HackPretendBoot;
 const form = document.getElementById("code-form");
 const input = document.getElementById("code-input");
 const mainPanel = document.getElementById("main-panel");
@@ -98,20 +99,6 @@ function typeChatMessage(message, prefix = "[CHAT] ", charDelay = 70) {
   return message.length * charDelay;
 }
 
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function typePanelMessage(element, message, charDelay = 38) {
-  element.textContent = "";
-  element.classList.remove("hidden");
-
-  for (let i = 0; i < message.length; i++) {
-    element.textContent += message[i];
-    await wait(charDelay);
-  }
-}
-
 async function playTakeoverChatScript() {
   let duration = typeChatMessage("CONNECTION ESTABLISHED.");
   await wait(duration + 400);
@@ -168,17 +155,6 @@ function restoreLoginPrompt() {
   result.className = "result bad";
 }
 
-async function flickerPanelMessage(message, className = "result ok") {
-  result.className = className;
-  result.textContent = message;
-  for (let i = 0; i < 3; i++) {
-    result.classList.add("flicker");
-    await wait(150);
-    result.classList.remove("flicker");
-    await wait(110);
-  }
-}
-
 function applyPersistentLogoutState() {
   if (localStorage.getItem(LOGOUT_LOCK_KEY) !== "1") {
     return false;
@@ -190,32 +166,15 @@ function applyPersistentLogoutState() {
   return true;
 }
 
-async function runAutoLoginIntro() {
-  mainPanel.classList.add("boot-screen-hidden");
-  await wait(3000);
-  mainPanel.classList.remove("boot-screen-hidden");
-  await flickerPanelMessage("SYSTEM MESSAGE", "result ok");
-  await wait(220);
-
-  const baseMessage = "Password brute-forced successfully. Hacking into system in ";
-  result.className = "result ok";
+  async function runAutoLoginIntro() {
+  await showSystemMessage(mainPanel, result);
   if (window.HackuleanKnowledge.isCorrupted()) {
     await typePanelMessage(result, "Brute-forcing password... verifying authentication sectors...", 25);
     await wait(700);
     window.HackuleanKnowledge.showFailure(mainPanel, "Brute-force authentication failed.");
     return;
   }
-  await typePanelMessage(result, `${baseMessage}3...`, 34);
-
-  for (let count = 2; count >= 0; count--) {
-    await wait(760);
-    result.textContent = `${baseMessage}${count}...`;
-  }
-
-  await wait(500);
-  result.classList.add("fading-out");
-  await wait(460);
-  result.classList.remove("fading-out");
+  await showLoginCountdown(result);
   localStorage.setItem(LOGGED_IN_KEY, "1");
   enterHomepageState(true);
 }

@@ -2,11 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="/secret-replay.js?v=2"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hack Pretend</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="theme.css?v=1" />
+    <link rel="stylesheet" href="style.css?v=theme-1" />
+    <link rel="stylesheet" href="../recovery-arrival.css?v=1" />
+    <script src="../recovery-state.js?v=restart-repaired-1"></script>
+    <script>
+      document.documentElement.classList.toggle("puzzle-one-recovery", window.HackuleanRecoveryState.isPuzzleOneSecretEligible());
+    </script>
   </head>
-  <body>
+  <body class="hackpretend-theme">
     <main id="main-panel" class="panel boot-screen-hidden">
       <h1>HACK PRETEND UNIVERSE PRIVATE ACCESS TUNNEL</h1>
       <p id="login-prompt" class="sub hidden">PLEASE ENTER PASSWORD </p>
@@ -143,8 +150,47 @@
 
     <div id="incoming-alert" class="incoming-alert">INCOMING CONNECTION</div>
 
-    <script src="../knowledge-state.js"></script>
-    <script src="script.js"></script>
-    <script src="../metapuzzle-status.js"></script>
+    <script src="boot.js?v=1"></script>
+    <script>
+      if (window.HackuleanRecoveryState.isPuzzleOneSecretOffline()) {
+        location.replace("/hackpretend/error/?scene=spider-outage");
+      } else if (document.documentElement.classList.contains("puzzle-one-recovery")) {
+        const dashboard = document.getElementById("main-panel");
+        const result = document.getElementById("result");
+        dashboard.inert = true;
+        window.HackuleanRecoveryState.showRecoveryArrival("hackulean_puzzle01_recovery_arrival_seen", "01", "HACK PRETEND // RECOVERY");
+        async function startRecoveryDashboard() {
+          const { showSystemMessage, showLoginCountdown } = window.HackPretendBoot;
+          await showSystemMessage(dashboard, result);
+          await showLoginCountdown(result);
+          result.className = "result";
+          result.textContent = "";
+          const admin = document.getElementById("admin-panel");
+          const log = document.getElementById("system-log");
+          for (const panel of [admin, log]) {
+            panel.classList.remove("hidden");
+            panel.classList.add("dashboard-flicker-in");
+          }
+          const entry = document.createElement("p");
+          entry.className = "log-entry";
+          entry.textContent = "[SYS] Incident log standby. Awaiting access handshake...";
+          document.getElementById("log-output").append(entry);
+          admin.querySelector(".admin-grid").inert = true;
+          log.inert = true;
+          document.getElementById("privilege-toggle").addEventListener("click", () => {
+            location.href = "escalate/";
+          });
+          dashboard.inert = false;
+        }
+        void startRecoveryDashboard();
+      } else {
+        for (const src of ["../knowledge-state.js", "script.js?v=shared-boot-1", "../metapuzzle-status.js"]) {
+          const script = document.createElement("script");
+          script.async = false;
+          script.src = src;
+          document.body.append(script);
+        }
+      }
+    </script>
   </body>
 </html>

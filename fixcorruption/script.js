@@ -1,4 +1,10 @@
 (() => {
+  if (document.body.hasAttribute("data-secret-runner")) {
+    startMp2VirusRunner({ corrupt: window.HackuleanRunnerCorruption.start });
+    return;
+  }
+
+  if (window.HackuleanRecoveryState?.isPuzzleFiveSecretEligible()) return;
   if (window.HackuleanKnowledge.isCorrupted()) return;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -62,22 +68,12 @@
   const resolverScore = document.getElementById("resolver-score");
   const resolverLevelProgressFill = document.getElementById("resolver-level-progress-fill");
   const resolverObjective = document.getElementById("resolver-objective");
-  const resolverBriefing = document.getElementById("resolver-briefing");
   const resolverBeginButton = document.getElementById("resolver-begin-button");
   const resolverGameMessage = document.getElementById("resolver-game-message");
   const resolverNotification = document.getElementById("resolver-notification");
   const resolverNotificationRecord = document.getElementById("resolver-notification-record");
   const resolverNotificationFill = document.getElementById("resolver-notification-fill");
   const resolverNotificationStatus = document.getElementById("resolver-notification-status");
-  const mp2VirusRunner = document.getElementById("mp2-virus-runner");
-  const mp2VirusCanvas = document.getElementById("mp2-virus-canvas");
-  const mp2VirusTimer = document.getElementById("mp2-virus-timer");
-  const mp2VirusScore = document.getElementById("mp2-virus-score");
-  const mp2VirusProgress = document.getElementById("mp2-virus-progress");
-  const mp2VirusObjective = document.getElementById("mp2-virus-objective");
-  const mp2VirusMessage = document.getElementById("mp2-virus-message");
-  const mp2VirusGuide = document.getElementById("mp2-virus-guide");
-  const mp2VirusBegin = document.getElementById("mp2-virus-begin");
   const updateScreen = document.getElementById("update-screen");
   const updatePanel = document.getElementById("update-panel");
   const updateButton = document.getElementById("update-button");
@@ -428,7 +424,7 @@
 
   let virusAlertClicks = 0;
   fragmentVirusAlert.addEventListener("click", () => {
-    if (fragmentVirusAlert.hidden || !window.HackuleanMP2State?.isActive()) return;
+    if (fragmentVirusAlert.hidden || fragmentDialog.classList.contains("virus-runner-launch") || !window.HackuleanMP2State?.isActive()) return;
     try {
       if (localStorage.getItem("hackulean_mp2_puzzle_05_runner_complete") === "1") {
         fragmentDialog.close();
@@ -450,8 +446,6 @@
     window.setTimeout(() => {
       fragmentDialog.close();
       fragmentDialog.classList.remove("virus-runner-launch");
-      mp2VirusRunner.classList.remove("hidden");
-      mp2VirusGuide.classList.remove("hidden");
       startMp2VirusRunner();
     }, prefersReducedMotion ? 20 : 700);
   });
@@ -473,25 +467,65 @@
     void runMp2VirusCleanup();
   });
 
-  function startMp2VirusRunner() {
+  function startMp2VirusRunner({ corrupt } = {}) {
+    const specialRoutes = !corrupt;
+    const mp2VirusRunner = document.createElement("section");
+    mp2VirusRunner.id = "mp2-virus-runner";
+    mp2VirusRunner.className = "resolver-game mp2-virus-runner";
+    mp2VirusRunner.setAttribute("aria-label", "Virus fragment runner");
+    mp2VirusRunner.innerHTML = `
+      <canvas id="mp2-virus-canvas"></canvas>
+      <header class="resolver-hud">
+        <div><span>RUN TIME</span><strong id="mp2-virus-timer">00:00</strong></div>
+        <div><span>CHECKPOINTS</span><strong id="mp2-virus-score">0</strong></div>
+      </header>
+      <div class="resolver-level-progress"><span id="mp2-virus-progress"></span></div>
+      <p id="mp2-virus-objective" class="resolver-objective">REACH THE EXIT PORTAL</p>
+      <div id="mp2-virus-message" class="resolver-game-message hidden"></div>
+      <div class="resolver-footer">
+        <p class="resolver-help">SPACE / CLICK / TAP TO JUMP</p>
+        <div class="resolver-legend mp2-runner-legend">
+          <span><i class="checkpoint">+</i>GREEN CHECKPOINT</span>
+          ${specialRoutes ? '<span><i class="hard-plus">+</i>HARD CHECKPOINT</span>' : ""}
+          <span><i class="troll-plus">+</i>TROLL PLUS</span>
+          <span><i class="boost"></i>JUMP PAD</span>
+          <span><i class="door-icon"></i>DOOR / BUTTON</span>
+          ${specialRoutes ? '<span><i class="hacker-icon">H</i>HACKER BUTTON</span>' : ""}
+        </div>
+      </div>
+      <button id="mp2-virus-begin" class="resolver-begin" type="button">Begin Run</button>`;
+    document.body.append(mp2VirusRunner);
+    const mp2VirusCanvas = mp2VirusRunner.querySelector("#mp2-virus-canvas");
+    const mp2VirusTimer = mp2VirusRunner.querySelector("#mp2-virus-timer");
+    const mp2VirusScore = mp2VirusRunner.querySelector("#mp2-virus-score");
+    const mp2VirusProgress = mp2VirusRunner.querySelector("#mp2-virus-progress");
+    const mp2VirusObjective = mp2VirusRunner.querySelector("#mp2-virus-objective");
+    const mp2VirusMessage = mp2VirusRunner.querySelector("#mp2-virus-message");
+    const mp2VirusBegin = mp2VirusRunner.querySelector("#mp2-virus-begin");
     const context = mp2VirusCanvas.getContext("2d");
     const player = { x: 112, y: 0, size: 32, velocityY: 0, grounded: true };
-    const levelEnd = 17_200;
+    const levelEnd = corrupt ? 13_650 : 17_200;
     const checkpoints = [
       { x: 1700, kind: "hard" }, { x: 3900, kind: "hard" }, { x: 6100, kind: "green" },
       { x: 8400, kind: "hard" }, { x: 10_900, kind: "green" }, { x: 12_700, kind: "hard" },
       { x: 15_100, kind: "hard" },
-    ].map((plus) => ({ ...plus, collected: false }));
+    ].filter(plus => specialRoutes || plus.kind !== "hard").map(plus => ({ ...plus, collected: false }));
     const trollPluses = [2850, 7350, 11_900, 14_350];
+    const infectedCheckpoints = corrupt ? trollPluses.filter(x => x < levelEnd).map(x => ({ x, kind: "green", collected: false })) : [];
+    const infectionPits = [{ x: 5400, width: 105 }, { x: 8800, width: 105 }, { x: 12_080, width: 102 }];
+    const infectionSpikes = [6250, 9950, 12_620].map(x => ({ x, width: 38, height: 44 }));
+    const spiderHazards = [6760, 10_780, 12_930].map(x => ({ x, y: 0 }));
+    const spiderArt = new Image();
+    if (corrupt) spiderArt.src = "../runner-spider.svg?v=2";
     const spikes = [650, 1120, 2200, 3450, 4750, 5700, 7050, 9050, 10_250, 11_350, 12_500, 14_050, 15_550, 15_900]
       .map((x, index) => ({ x, width: x === 5700 || x === 15_550 ? 190 : index % 4 === 2 ? 72 : 38, height: x === 5700 || x === 15_550 ? 50 : 44 }));
-    const hardSpikes = [2450, 5100, 6750, 9400, 11_650, 13_750].map((x) => ({ x, width: 105, height: 52 }));
+    const hardSpikes = specialRoutes ? [2450, 5100, 6750, 9400, 11_650, 13_750].map(x => ({ x, width: 105, height: 52 })) : [];
     const trollSpikes = [1500, 4250, 7900, 10_650, 13_500, 16_250].map((x) => ({ x, raised: false }));
-    const yellowSpikes = [3200, 8900, 12_850];
+    const yellowSpikes = specialRoutes ? [3200, 8900, 12_850] : [];
     const pits = [{ x: 3650, width: 310 }, { x: 7650, width: 380 }, { x: 11_000, width: 330 }, { x: 14_600, width: 410 }];
     const platforms = [
       { x: 3700, width: 250, elevation: 125 }, { x: 7680, width: 330, elevation: 145 },
-      { x: 11_060, width: 250, elevation: 112 }, { x: 14_680, width: 315, elevation: 145 },
+      { x: 11_060, width: 250, elevation: corrupt ? 82 : 112 }, { x: 14_680, width: 315, elevation: 145 },
     ];
     const pads = [
       { x: 3570, kind: "lift", power: -820, enabled: true, used: false },
@@ -509,17 +543,17 @@
       { x: 7200, type: "pad", target: 2, used: false },
       { x: 13_920, type: "pad", target: 4, used: false },
       { x: 9850, type: "hacker", used: false },
-    ];
+    ].filter(button => specialRoutes || button.type !== "hacker");
     const initialPadEnabled = pads.map((pad) => pad.enabled);
     const initialDoorOpen = doors.map((door) => door.open);
-    const hackerHazards = [12_250, 13_100, 16_450, 16_850];
+    const hackerHazards = specialRoutes ? [12_250, 13_100, 16_450, 16_850] : [];
     let width = 0;
     let height = 0;
     let ground = 0;
     let worldX = 0;
     let checkpointX = 0;
     let previousTime = performance.now();
-    let startedAt = previousTime;
+    let startedAt = 0;
     let frameId = 0;
     let running = false;
     let finished = false;
@@ -527,6 +561,37 @@
     let hackerMode = false;
     let checkpointCount = 0;
     let invulnerableUntil = 0;
+    let aliveSeconds = 0;
+    let glitchAfter = Infinity;
+    let corruption = -1;
+    let lastSafe;
+    let infectedCheckpoint;
+    const runnerId = new URLSearchParams(location.search).get("run") ?? "standalone";
+    const runnerSaveKey = "hackulean_puzzle06_corrupted_runner";
+
+    function snapshot() {
+      return {
+        worldX, checkpointCount,
+        checkpoints: [...checkpoints, ...infectedCheckpoints].map(plus => plus.collected),
+        pads: pads.map(pad => [pad.enabled, pad.used]),
+        doors: doors.map(door => door.open),
+        buttons: buttons.map(button => button.used),
+      };
+    }
+
+    function restoreSnapshot(save, now) {
+      worldX = save.worldX;
+      checkpointCount = save.checkpointCount;
+      [...checkpoints, ...infectedCheckpoints].forEach((plus, index) => { plus.collected = save.checkpoints[index]; });
+      pads.forEach((pad, index) => { [pad.enabled, pad.used] = save.pads[index]; });
+      doors.forEach((door, index) => { door.open = save.doors[index]; });
+      buttons.forEach((button, index) => { button.used = save.buttons[index]; });
+      player.y = ground - player.size;
+      player.velocityY = 0;
+      player.grounded = true;
+      invulnerableUntil = now + 850;
+      mp2VirusScore.textContent = String(checkpointCount);
+    }
 
     function resize() {
       const ratio = devicePixelRatio || 1;
@@ -542,7 +607,7 @@
     }
 
     function jump(event) {
-      if (event?.type === "keydown" && !["Space", "ArrowUp", "KeyW"].includes(event.code)) return;
+      if (event?.type === "keydown" && !window.HackuleanMovementKeys.jumps(event)) return;
       if (event?.type === "keydown") event.preventDefault();
       if (running && player.grounded) {
         player.velocityY = -650;
@@ -557,6 +622,11 @@
     }
 
     function respawn(now) {
+      aliveSeconds = 0;
+      if (infectedCheckpoint) {
+        restoreSnapshot(infectedCheckpoint, now);
+        return;
+      }
       worldX = checkpointX;
       player.y = ground - player.size;
       player.velocityY = 0;
@@ -569,6 +639,7 @@
       doors.forEach((door, index) => { door.open = initialDoorOpen[index]; });
       buttons.forEach((button) => { button.used = false; });
       trollSpikes.forEach((spike) => { spike.raised = false; });
+      if (corrupt) lastSafe = snapshot();
       message("RUN RESTARTED");
     }
 
@@ -586,35 +657,50 @@
     }
 
     function draw(now) {
-      context.fillStyle = hackerMode ? "#03110a" : hardRoute ? "#10070b" : "#050711";
+      const redBackdrop = corruption >= 1;
+      const redFloor = corruption >= 2;
+      const infected = Boolean(infectedCheckpoint);
+      context.fillStyle = redBackdrop ? "#260810" : hackerMode ? "#03110a" : hardRoute ? "#10070b" : "#050711";
       context.fillRect(0, 0, width, height);
-      context.fillStyle = "rgba(230,246,255,.035)";
+      context.fillStyle = redBackdrop ? "rgba(255,95,120,.085)" : "rgba(230,246,255,.035)";
       context.font = `900 ${Math.min(112, width / 7)}px Courier New`;
       context.textAlign = "center";
       context.fillText(`SECTOR ${String(Math.floor(worldX / 3400) + 1).padStart(2, "0")}`, width / 2, height * .42);
-      context.strokeStyle = "rgba(81,209,255,.1)";
+      context.strokeStyle = redBackdrop ? "rgba(255,64,98,.23)" : "rgba(81,209,255,.1)";
       for (let x = -(worldX % 40); x < width; x += 40) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, ground); context.stroke(); }
       for (let y = 0; y < ground; y += 40) { context.beginPath(); context.moveTo(0, y); context.lineTo(width, y); context.stroke(); }
-      context.fillStyle = "#152339";
+      context.fillStyle = redFloor ? "#461124" : "#152339";
       context.fillRect(0, ground, width, height - ground);
-      context.fillStyle = "#51d1ff";
+      context.fillStyle = redFloor ? "#ff416a" : "#51d1ff";
       context.fillRect(0, ground, width, 3);
-      context.fillStyle = "rgba(81,209,255,.32)";
+      context.fillStyle = redFloor ? "rgba(255,70,110,.52)" : "rgba(81,209,255,.32)";
       for (let x = -(worldX % 90); x < width + 90; x += 90) {
         context.beginPath(); context.moveTo(x, ground + 29); context.lineTo(x + 18, ground + 38); context.lineTo(x, ground + 47); context.lineTo(x + 7, ground + 38); context.closePath(); context.fill();
       }
 
-      pits.forEach((pit) => { const x = pit.x - worldX; context.fillStyle = "#020207"; context.fillRect(x, ground - 2, pit.width, height - ground + 2); });
-      platforms.forEach((platform) => { const x = platform.x - worldX; const y = ground - platform.elevation; context.fillStyle = "#123b4c"; context.fillRect(x, y, platform.width, 18); context.strokeStyle = "#51d1ff"; context.strokeRect(x, y, platform.width, 18); context.fillStyle = "rgba(81,209,255,.35)"; for (let stripe = 8; stripe < platform.width; stripe += 22) context.fillRect(x + stripe, y + 5, 10, 8); });
-      [...spikes, ...(hardRoute ? hardSpikes : [])].forEach((spike) => {
+      [...pits, ...(infected ? infectionPits : [])].forEach((pit) => { const x = pit.x - worldX; context.fillStyle = redFloor ? "#140308" : "#020207"; context.fillRect(x, ground - 2, pit.width, height - ground + 2); });
+      platforms.forEach((platform) => {
+        const x = platform.x - worldX;
+        const y = ground - platform.elevation;
+        context.fillStyle = redFloor ? "#4b1324" : "#123b4c";
+        context.fillRect(x, y, platform.width, 18);
+        context.strokeStyle = redFloor ? "#ff416a" : "#51d1ff";
+        context.strokeRect(x, y, platform.width, 18);
+        context.fillStyle = redFloor ? "rgba(255,70,110,.52)" : "rgba(81,209,255,.35)";
+        for (let stripe = 8; stripe < platform.width; stripe += 22) context.fillRect(x + stripe, y + 5, 10, 8);
+      });
+      context.save();
+      if (corruption >= 3) context.filter = "grayscale(1) sepia(1) saturate(6) hue-rotate(309deg)";
+      [...spikes, ...(hardRoute ? hardSpikes : []), ...(infected ? infectionSpikes : [])].forEach((spike) => {
         const x = spike.x - worldX;
         const count = Math.max(1, Math.round(spike.width / 38));
         const spikeWidth = spike.width / count;
-        for (let i = 0; i < count; i += 1) triangle(x + i * spikeWidth, ground, spikeWidth, spike.height, "rgba(255, 75, 111, .82)", "#ff4b6f");
+        const raised = infected && worldX + player.x > spike.x - 170;
+        for (let i = 0; i < count; i += 1) triangle(x + i * spikeWidth, ground - (raised ? 88 : 0), spikeWidth, spike.height, "rgba(255, 75, 111, .82)", "#ff4b6f");
       });
       trollSpikes.forEach((spike) => {
         const x = spike.x - worldX;
-        const lift = spike.raised ? 88 : 0;
+        const lift = (infected ? worldX + player.x > spike.x - 170 : spike.raised) ? 88 : 0;
         triangle(x, ground - lift, 42, 62, "rgba(81, 209, 255, .72)", "#51d1ff");
       });
       yellowSpikes.forEach((position) => triangle(position - worldX, ground, 42, 44, "rgba(255, 200, 87, .78)", "#ffc857"));
@@ -644,7 +730,7 @@
       });
       buttons.forEach((button) => { const x = button.x - worldX; const color = button.type === "hacker" ? "#39ff88" : button.type === "pad" ? "#51d1ff" : "#ffc857"; context.fillStyle = button.used ? "#39424a" : color; context.fillRect(x - 16, ground - 18, 32, 18); context.fillStyle = "#07121f"; context.font = "900 10px Courier New"; context.textAlign = "center"; context.fillText(button.type === "hacker" ? "H" : "■", x, ground - 5); });
 
-      checkpoints.forEach((plus) => {
+      [...checkpoints, ...(infected ? infectedCheckpoints : [])].forEach((plus) => {
         if (plus.collected) return;
         const x = plus.x - worldX;
         const centerY = plus.kind === "hard" ? ground - 118 : ground - 52;
@@ -652,7 +738,7 @@
         context.save(); context.translate(x, centerY); context.rotate(now / 700); context.fillStyle = color; context.shadowColor = color; context.shadowBlur = 18; context.fillRect(-6, -24, 12, 48); context.fillRect(-24, -6, 48, 12); context.restore();
         context.fillStyle = color; context.font = "700 9px Courier New"; context.textAlign = "center"; context.fillText(plus.kind === "hard" ? "HARD" : "CHECKPOINT", x, centerY - 35);
       });
-      trollPluses.forEach((position) => {
+      (infected ? [] : trollPluses).forEach((position) => {
         const x = position - worldX;
         const centerY = ground - 118;
         context.save(); context.translate(x, centerY); context.rotate(-now / 620); context.fillStyle = "#3f8cff"; context.shadowColor = "#3f8cff"; context.shadowBlur = 18; context.fillRect(-6, -24, 12, 48); context.fillRect(-24, -6, 48, 12); context.restore();
@@ -661,15 +747,22 @@
       if (hackerMode) hackerHazards.forEach((position) => { const x = position - worldX; context.fillStyle = now % 260 < 130 ? "#39ff88" : "#0c4b2a"; context.fillRect(x, ground - 62, 18, 62); });
 
       const portalX = levelEnd - worldX;
-      context.strokeStyle = "#7ef29a";
-      context.lineWidth = 7;
-      context.beginPath(); context.ellipse(portalX, ground - 65, 32, 58, 0, 0, Math.PI * 2); context.stroke();
+      if (!corrupt) {
+        context.strokeStyle = "#7ef29a";
+        context.lineWidth = 7;
+        context.beginPath(); context.ellipse(portalX, ground - 65, 32, 58, 0, 0, Math.PI * 2); context.stroke();
+      }
+      context.restore();
+      if (infected && spiderArt.complete && spiderArt.naturalWidth) {
+        spiderHazards.forEach(spider => context.drawImage(spiderArt, spider.x - worldX - 32, ground - 55 - spider.y, 64, 64));
+      }
       context.save();
       context.translate(player.x + player.size / 2, player.y + player.size / 2);
       context.rotate(worldX / 80);
-      context.fillStyle = now < invulnerableUntil ? "rgba(230,246,255,.45)" : "#e6f6ff";
+      context.fillStyle = corruption >= 0 ? "#ff2447" : now < invulnerableUntil ? "rgba(230,246,255,.45)" : "#e6f6ff";
       context.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
-      context.strokeStyle = hackerMode ? "#39ff88" : "#51d1ff"; context.strokeRect(-player.size / 2 + 3, -player.size / 2 + 3, player.size - 6, player.size - 6);
+      context.strokeStyle = corruption >= 0 ? "#ff9aaa" : hackerMode ? "#39ff88" : "#51d1ff";
+      context.strokeRect(-player.size / 2 + 3, -player.size / 2 + 3, player.size - 6, player.size - 6);
       context.restore();
       context.textAlign = "start";
     }
@@ -688,6 +781,60 @@
         && player.y < centerY + 25;
     }
 
+    function stopRun() {
+      running = false;
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("keydown", jump);
+      window.removeEventListener("resize", resize);
+      mp2VirusCanvas.removeEventListener("pointerdown", jump);
+    }
+
+    function corruptRun(now) {
+      stopRun();
+      mp2VirusMessage.classList.add("hidden");
+      const resizeFrozen = () => {
+        const elevation = ground - player.y;
+        resize();
+        player.y = ground - elevation;
+        draw(now);
+      };
+      window.addEventListener("resize", resizeFrozen);
+      corrupt(stage => {
+        corruption = stage;
+        mp2VirusRunner.dataset.corruption = stage;
+        draw(now);
+      }, () => {
+        window.removeEventListener("resize", resizeFrozen);
+        infectedCheckpoint = lastSafe ?? snapshot();
+        try { localStorage.setItem(runnerSaveKey, JSON.stringify({ runnerId, checkpoint: infectedCheckpoint })); } catch (_) {}
+        resumeRun();
+      });
+    }
+
+    function finishInfectedRun() {
+      stopRun();
+      const exit = document.createElement("button");
+      exit.type = "button";
+      exit.className = "runner-infected-exit";
+      exit.style.left = `${levelEnd - worldX}px`;
+      exit.style.top = `${ground - 65}px`;
+      exit.textContent = "▧";
+      exit.setAttribute("aria-label", "Enter corrupted exit");
+      mp2VirusRunner.append(exit);
+      exit.focus({ preventScroll: true });
+      exit.addEventListener("click", () => window.parent.postMessage({ type: "hackulean:puzzle06-runner-complete" }, location.origin), { once: true });
+    }
+
+    function resumeRun() {
+      previousTime = performance.now();
+      if (!startedAt) startedAt = previousTime;
+      running = true;
+      window.addEventListener("keydown", jump);
+      window.addEventListener("resize", resize);
+      mp2VirusCanvas.addEventListener("pointerdown", jump);
+      frameId = requestAnimationFrame(update);
+    }
+
     function update(now) {
       if (!running || finished) return;
       const delta = Math.min(.034, (now - previousTime) / 1000);
@@ -699,7 +846,8 @@
       player.grounded = false;
       const playerWorld = worldX + player.x;
       const foot = playerWorld + player.size / 2;
-      const overPit = pits.some((pit) => foot > pit.x && foot < pit.x + pit.width);
+      const activePits = infectedCheckpoint ? [...pits, ...infectionPits] : pits;
+      const overPit = activePits.some((pit) => foot > pit.x && foot < pit.x + pit.width);
       let landed = false;
       if (player.velocityY >= 0) platforms.forEach((platform) => {
         const top = ground - platform.elevation;
@@ -723,38 +871,68 @@
 
       let died = false;
       if (now >= invulnerableUntil) {
-        const activeSpikes = [...spikes, ...(hardRoute ? hardSpikes : [])];
-        died = activeSpikes.some((spike) => overlapsAt(spike.x, spike.width) && player.y + player.size > ground - spike.height + 8);
+        const activeSpikes = [...spikes, ...(hardRoute ? hardSpikes : []), ...(infectedCheckpoint ? infectionSpikes : [])];
+        died = infectedCheckpoint
+          ? activeSpikes.some(spike => playerWorld > spike.x - 170 && overlapsAt(spike.x, spike.width) &&
+            player.y + player.size > ground - 150 && player.y < ground - 88)
+          : activeSpikes.some(spike => overlapsAt(spike.x, spike.width) && player.y + player.size > ground - spike.height + 8);
         died ||= trollSpikes.some((spike) => spike.raised
           && overlapsAt(spike.x + 8, 26)
           && player.y + player.size > ground - 150
           && player.y < ground - 88);
-        died ||= trollPluses.some((position) => hitsPlus(position, "troll"));
+        died ||= !infectedCheckpoint && trollPluses.some((position) => hitsPlus(position, "troll"));
         died ||= doors.some((door) => !door.open && overlapsAt(door.x, 22));
         died ||= hackerMode && hackerHazards.some((position) => overlapsAt(position, 18) && player.y + player.size > ground - 62);
+        if (infectedCheckpoint) {
+          spiderHazards.forEach(spider => { spider.y = 36 + Math.sin(now / 260 + spider.x) * 34; });
+          died ||= spiderHazards.some(spider => overlapsAt(spider.x - 22, 44) &&
+            player.y + player.size > ground - 48 - spider.y && player.y < ground - spider.y);
+        }
       }
       if (died) { respawn(now); draw(now); frameId = requestAnimationFrame(update); return; }
 
-      checkpoints.forEach((plus) => {
+      if (corrupt && player.grounded && player.y + player.size === ground &&
+          ![...spikes, ...trollSpikes, ...infectionSpikes, ...spiderHazards, ...doors].some(obstacle =>
+            playerWorld + player.size > obstacle.x - 80 && playerWorld < obstacle.x + (obstacle.width ?? 38) + 40) &&
+          ![...pits, ...infectionPits].some(pit => foot > pit.x - 90 && foot < pit.x + pit.width + 40)) {
+        lastSafe = snapshot();
+      }
+      if (corrupt && !infectedCheckpoint) {
+        aliveSeconds += delta;
+        if (aliveSeconds >= glitchAfter) {
+          corruptRun(now);
+          return;
+        }
+      }
+
+      [...checkpoints, ...(infectedCheckpoint ? infectedCheckpoints : [])].forEach((plus) => {
         if (plus.collected || !hitsPlus(plus.x, plus.kind)) return;
         plus.collected = true;
         checkpointCount += 1;
         checkpointX = Math.max(0, plus.x - player.x + 60);
         if (plus.kind === "hard") hardRoute = true;
         mp2VirusScore.textContent = String(checkpointCount);
+        if (infectedCheckpoint && lastSafe) infectedCheckpoint = {
+          ...lastSafe, checkpointCount, checkpoints: [...checkpoints, ...infectedCheckpoints].map(item => item.collected),
+        };
       });
       const elapsed = Math.floor((now - startedAt) / 1000);
       mp2VirusTimer.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
       mp2VirusProgress.style.width = `${Math.min(100, playerWorld / levelEnd * 100)}%`;
-      mp2VirusObjective.textContent = hackerMode ? "HACKER FEATURES ACTIVE // REACH PORTAL" : hardRoute ? "HARD ROUTE ACTIVE // REACH PORTAL" : "REACH THE EXIT PORTAL";
-      if (playerWorld >= levelEnd) {
-        finished = true; running = false; cancelAnimationFrame(frameId);
+      mp2VirusObjective.textContent = infectedCheckpoint ? "REACH THE EXIT"
+        : hackerMode ? "HACKER FEATURES ACTIVE // REACH PORTAL"
+        : hardRoute ? "HARD ROUTE ACTIVE // REACH PORTAL" : "REACH THE EXIT PORTAL";
+      if (infectedCheckpoint && playerWorld >= levelEnd) {
+        draw(now);
+        finishInfectedRun();
+        return;
+      }
+      if (!corrupt && playerWorld >= levelEnd) {
+        finished = true;
+        stopRun();
         try { localStorage.setItem("hackulean_mp2_puzzle_05_runner_complete", "1"); } catch (_error) {}
         message("RUN COMPLETE", 900);
-        window.setTimeout(() => mp2VirusRunner.classList.add("hidden"), 950);
-        window.removeEventListener("keydown", jump);
-        window.removeEventListener("resize", resize);
-        mp2VirusCanvas.removeEventListener("pointerdown", jump);
+        window.setTimeout(() => mp2VirusRunner.remove(), 950);
         return;
       }
       draw(now);
@@ -770,17 +948,30 @@
     mp2VirusTimer.textContent = "00:00";
     mp2VirusScore.textContent = "0";
     mp2VirusProgress.style.width = "0";
+    if (corrupt) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(runnerSaveKey));
+        if (saved?.runnerId === runnerId && saved.checkpoint) {
+          infectedCheckpoint = saved.checkpoint;
+          restoreSnapshot(infectedCheckpoint, performance.now());
+          lastSafe = infectedCheckpoint;
+          corruption = 4;
+          mp2VirusRunner.dataset.corruption = corruption;
+        }
+      } catch (_) {}
+    }
     draw(performance.now());
+    if (infectedCheckpoint) {
+      mp2VirusBegin.hidden = true;
+      resumeRun();
+      return;
+    }
     mp2VirusBegin.onclick = () => {
       mp2VirusBegin.onclick = null;
-      mp2VirusGuide.classList.add("hidden");
-      previousTime = performance.now();
-      startedAt = previousTime;
-      running = true;
-      window.addEventListener("keydown", jump);
-      window.addEventListener("resize", resize);
-      mp2VirusCanvas.addEventListener("pointerdown", jump);
-      frameId = requestAnimationFrame(update);
+      mp2VirusBegin.hidden = true;
+      startedAt = performance.now();
+      if (corrupt) glitchAfter = 10 + Math.random() * 4;
+      resumeRun();
     };
   }
 
@@ -1311,7 +1502,7 @@
     }
 
     function jump(event) {
-      if (event?.type === "keydown" && !["Space", "ArrowUp", "KeyW"].includes(event.code)) return;
+      if (event?.type === "keydown" && !window.HackuleanMovementKeys.jumps(event)) return;
       if (event?.type === "keydown") event.preventDefault();
       if (player.grounded && !finished) {
         player.velocityY = -650;
@@ -1626,13 +1817,13 @@
     resolverObjective.textContent = "NEXT CHECKPOINT // 01 // 29 UNITS";
     resolverLevelProgressFill.style.width = "0";
     resolverGame.classList.remove("hidden", "is-exiting");
-    resolverBriefing.classList.remove("hidden");
+    resolverBeginButton.hidden = false;
     document.body.classList.add("resolver-active");
     resizeGame();
     drawScene(performance.now());
     resolverBeginButton.onclick = () => {
       resolverBeginButton.onclick = null;
-      resolverBriefing.classList.add("hidden");
+      resolverBeginButton.hidden = true;
       previousTime = performance.now();
       startedAt = previousTime;
       window.addEventListener("keydown", jump);

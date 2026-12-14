@@ -1,4 +1,5 @@
-const outageActive = localStorage.getItem("hackulean_server_unavailable") === "1";
+const secretOutage = window.HackuleanRecoveryState.isPuzzleOneSecretOffline();
+const outageActive = secretOutage || localStorage.getItem("hackulean_server_unavailable") === "1";
 
 if (outageActive) {
   document.body.classList.add("outage-mode");
@@ -12,7 +13,8 @@ if (outageActive) {
   title.textContent = "SERVER NOT AVAILABLE";
   line1.textContent = "Critical relay saturation detected from oversized data transfer.";
   line2.textContent = "All linked endpoints are temporarily unavailable until reset.";
-  code.textContent = "Error code: 9k7d61aq";
-  link.textContent = "";
-  link.href = "/hackpretend/error";
+  if (secretOutage) code.remove();
+  else code.textContent = "Error code: 9k7d61aq";
+  link.textContent = secretOutage ? "Open Recovery" : "";
+  link.href = secretOutage ? "/hackpretend/recovery/?scene=spider-outage" : "/hackpretend/error";
 }

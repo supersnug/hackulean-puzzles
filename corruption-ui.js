@@ -101,6 +101,13 @@
     return stop;
   }
 
+  function createFastbootScreen() {
+    const screen = document.createElement("main");
+    screen.className = "hk-recovery";
+    screen.innerHTML = `<div class="hk-robot" aria-hidden="true"><div class="hk-robot-head">× ×</div><div class="hk-robot-body">!</div></div><section><h1>FASTBOOT MODE</h1><p>HACKULEAN RECOVERY INTERFACE</p><dl><dt>PRODUCT</dt><dd>hackulean-network</dd><dt>BOOTLOADER</dt><dd>HK-09.00 / EMERGENCY</dd><dt>SECURE BOOT</dt><dd>FAILED</dd><dt>SYSTEM STATE</dt><dd>CORRUPTED</dd><dt>RECOVERY STATUS</dt><dd>AWAITING INSTRUCTIONS</dd></dl><div class="hk-recovery-selection" aria-disabled="true">▶ RECOVERY MODE</div><p class="hk-recovery-note">No valid operating system found.<br />Recovery controls unavailable.</p></section><p class="hk-fastboot-error-log">Error log: p8fVkkm8</p>`;
+    return screen;
+  }
+
   function showRecovery() {
     window.HackuleanKnowledge.save("recovery");
     document.body.className = "hk-recovery-mode";
@@ -108,13 +115,9 @@
       showTerminalBlackout();
       return;
     }
-    document.body.innerHTML = `<main class="hk-recovery"><div class="hk-robot" aria-hidden="true"><div class="hk-robot-head">× ×</div><div class="hk-robot-body">!</div></div><section><h1>FASTBOOT MODE</h1><p>HACKULEAN RECOVERY INTERFACE</p><dl><dt>PRODUCT</dt><dd>hackulean-network</dd><dt>BOOTLOADER</dt><dd>HK-09.00 / EMERGENCY</dd><dt>SECURE BOOT</dt><dd>FAILED</dd><dt>SYSTEM STATE</dt><dd>CORRUPTED</dd><dt>RECOVERY STATUS</dt><dd>AWAITING INSTRUCTIONS</dd></dl><div class="hk-recovery-selection" aria-disabled="true">▶ RECOVERY MODE</div><p class="hk-recovery-note">No valid operating system found.<br />Recovery controls unavailable.</p></section></main>`;
+    const fastbootScreen = createFastbootScreen();
+    document.body.replaceChildren(fastbootScreen);
     document.title = "FASTBOOT MODE - HacKulean Recovery";
-    const errorLog = document.createElement("p");
-    errorLog.className = "hk-fastboot-error-log";
-    errorLog.textContent = "Error log: p8fVkkm8";
-    document.querySelector(".hk-recovery").appendChild(errorLog);
-    const fastbootScreen = document.querySelector(".hk-recovery");
     const unlockSequence = 'EnableOptionsIa,"(@90kapJk';
     const fastbootLabels = ["START", "RESTART BOOTLOADER", "RECOVERY MODE", "POWER OFF"];
     let labels = fastbootLabels;
@@ -597,5 +600,5 @@
     window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
   }
 
-  window.HackuleanCorruptionUI = Object.freeze({ popup, errorWave, showRecovery, startHubCollapse, showOverrunHub });
+  window.HackuleanCorruptionUI = Object.freeze({ popup, errorWave, createFastbootScreen, showRecovery, startHubCollapse, showOverrunHub });
 })();

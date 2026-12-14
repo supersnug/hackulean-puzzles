@@ -1,0 +1,78 @@
+.p2-swarm-stage {
+  position: fixed;
+  z-index: 100008;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p2-swarm-stage[data-phase="roaming"] .p2-swarm-original svg g,
+.p2-swarm-stage[data-phase="charging-commands"] .p2-swarm-original svg g,
+.p2-spawn-crawling svg g {
+  transform-origin: center;
+  animation: hk-spider-crawl 160ms alternate infinite;
+}
+
+.p2-swarm-original { z-index: 6; }
+.p2-spawned-spider { z-index: 5; }
+
+.p2-log-volley {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+}
+
+.p2-taken-over #management-command-list .command-button {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.p2-taken-over .command-button.p2-command-lit {
+  border-color: #fff;
+  background: #fff;
+  color: #44101b;
+  box-shadow: 0 0 14px #ffdee9a0;
+}
+
+.p2-command-whiteout {
+  position: absolute;
+  z-index: 7;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 22px #ffccd6b0;
+}
+
+.p2-taken-over .management-status-box { position: relative; }
+
+.p2-taken-over #connection-state,
+.p2-taken-over #monitoring-state { display: inline-block; }
+
+.p2-swarm-channel {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  padding: 3px 7px;
+  border: 1px solid #b93755;
+  border-radius: 3px;
+  background: #461021;
+  color: #ff8ea1;
+  font: bold 10px/1 monospace;
+  letter-spacing: .07em;
+  pointer-events: none;
+}
+
+.p2-swarm-channel::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #ff6c86;
+  box-shadow: 0 0 5px #ff4768;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p2-swarm-stage[data-phase] .p2-swarm-original svg g,
+  .p2-spawn-crawling svg g { animation: none; }
+  .p2-taken-over #management-command-list .command-button { transition: none; }
+}

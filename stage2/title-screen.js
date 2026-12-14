@@ -6,6 +6,10 @@
     stageTwoStatus,
     stageTwoTitleBlockerKey,
   } = document.body.dataset;
+  if ((stageTwoNumber === "07" && window.HackuleanRecoveryState?.isPuzzleThreeRecovered() && !window.HackuleanRecoveryState?.isPuzzleSevenRecovered()) || (stageTwoNumber === "05" && window.HackuleanRecoveryState?.isPuzzleFiveSecretEligible())) {
+    document.body.classList.remove("stage-two-title-pending", "stage-two-title-open");
+    return;
+  }
 
   function readTitleBlocker(key) {
     if (!key) return false;
@@ -51,6 +55,11 @@
     document.body.prepend(screen);
     document.body.classList.remove("stage-two-title-pending");
     document.body.classList.add("stage-two-title-open");
+    return;
+  }
+
+  if (stageTwoNumber === "06" && window.HackuleanRecoveryState?.isPuzzleSixSecretEligible()) {
+    document.body.classList.remove("stage-two-title-pending");
     return;
   }
 

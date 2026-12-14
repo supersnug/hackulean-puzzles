@@ -2,9 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="/secret-replay.js?v=2"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>System Recovery Console</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=restart-games-2" />
   </head>
   <body>
     <main class="panel">
@@ -20,7 +21,18 @@
       <p id="status" class="status" aria-live="polite"></p>
     </main>
 
-    <script src="script.js"></script>
-    <script src="../../metapuzzle-status.js"></script>
+    <script src="../../recovery-state.js?v=restart-repaired-1"></script>
+    <script>
+      if (window.HackuleanRecoveryState.isPuzzleOneSecretOffline() || window.HackuleanRecoveryState.isPuzzleOneRestartPending()) {
+        import("./secret-restart.js?v=10").then(({ enableRestartBreakout }) => enableRestartBreakout());
+      } else {
+        for (const src of ["../../root-onboarding.js?v=1", "script.js?v=root-onboarding-1", "../../metapuzzle-status.js"]) {
+          const script = document.createElement("script");
+          script.async = false;
+          script.src = src;
+          document.body.append(script);
+        }
+      }
+    </script>
   </body>
 </html>

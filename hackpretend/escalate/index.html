@@ -2,9 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="/secret-replay.js?v=2"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Escalate Privileges</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../theme.css?v=1" />
+    <link rel="stylesheet" href="../../spider-sprite.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=secret-breakout-19" />
+    <link rel="stylesheet" href="../../transfer-notice.css?v=1" />
   </head>
   <body>
     <main class="card">
@@ -21,7 +25,20 @@
       <p id="result" class="result" aria-live="polite"></p>
     </main>
 
-    <script src="script.js"></script>
-    <script src="../../metapuzzle-status.js"></script>
+    <script src="../../recovery-state.js?v=restart-repaired-1"></script>
+    <script>
+      if (window.HackuleanRecoveryState.isPuzzleOneSecretEligible()) {
+        const card = document.querySelector("main");
+        card.inert = true;
+        import("./secret-breakout.js?v=23").then(({ playBreakout }) => playBreakout(card));
+      } else {
+        for (const src of ["script.js", "../../metapuzzle-status.js"]) {
+          const script = document.createElement("script");
+          script.async = false;
+          script.src = src;
+          document.body.append(script);
+        }
+      }
+    </script>
   </body>
 </html>

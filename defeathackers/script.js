@@ -1,4 +1,18 @@
 (() => {
+  if (window.HackuleanRecoveryState.isPuzzleThreeRecovered() && !window.HackuleanRecoveryState.isPuzzleSevenRecovered()) {
+    document.getElementById("loading-screen").hidden = true;
+    document.getElementById("viewer-intro").classList.add("hidden");
+    document.body.classList.remove("defeathackers-loading", "stage-two-title-pending", "stage-two-title-open");
+    const recovery = document.getElementById("recovery-screen");
+    recovery.classList.remove("hidden"); recovery.inert = true;
+    recovery.querySelectorAll("button,input").forEach(control => { control.disabled = true; });
+    document.getElementById("recovery-status").textContent = "";
+    window.HackuleanRecoveryOverlap.start();
+    window.HackuleanRecoveryState.showRecoveryArrival(
+      "hackulean_puzzle07_recovery_arrival_seen", "07", "DEFEAT HACKERS // RECOVERY",
+    );
+    return;
+  }
   if (window.HackuleanKnowledge.isCorrupted()) return;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
@@ -1711,7 +1725,7 @@
     }
 
     function keyHandler(event) {
-      if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
+      if (window.HackuleanMovementKeys.jumps(event)) {
         event.preventDefault();
         jump();
       }

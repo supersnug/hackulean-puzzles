@@ -1,0 +1,26 @@
+.pem-challenge { max-width: 820px; }
+.pem-status { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 16px 0; }
+.pem-hearts { color: #ff849e; font-size: 20px; }
+.pem-power { font-size: 11px; }
+.pem-board { display: grid; grid-template-columns: repeat(var(--maze-columns,13),minmax(0,1fr)); width: min(100%,650px); margin: auto; border: 3px solid #b77883; background: #1d0710; touch-action: manipulation; }
+.pem-board:focus-visible { outline: 2px solid #f5bdcb; outline-offset: 3px; }
+.pem-tile { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; box-sizing: border-box; border: 1px solid #652336; background: #441325; color: #eebccd; font: bold clamp(8px,1.5vw,13px)/1 monospace; }
+.pem-wall { background: #16070d; border-color: #35101e; box-shadow: inset 0 0 0 2px #240b15; }
+.pem-door { border: 2px solid #ed9b77; }
+.pem-door.pem-closed { background: repeating-linear-gradient(45deg,#9e4b29 0 4px,#542813 4px 8px); color: #fff1cd; }
+.pem-door.pem-open { background: #3b2621; border-style: dashed; }
+.pem-linked { background: #744812; color: #ffda91; }
+.pem-switch { background: #30345a; color: #d3d8ff; font-size: 20px; }
+.pem-plate { box-shadow: inset 0 0 0 4px #5fb7b0; color: #9ff6e7; }
+.pem-crate { background: #ab7441; color: #28190b; font-size: clamp(21px,4vw,38px); box-shadow: inset 0 0 0 3px #e3b07b; }
+.pem-exit { background: #376247; color: #bdffb5; }
+.pem-player::after { content: ""; position: absolute; z-index: 3; width: 48%; height: 48%; border-radius: 50%; background: #e4ffff; border: 2px solid #51aabd; box-shadow: 0 0 7px #63e8ff; }
+.pem-warning::before { content: "!"; position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: #ffcc65; background: #ffcc651a; border-left: 2px dashed #ffcc65; border-right: 2px dashed #ffcc65; }
+.pem-beam::before { content: ""; position: absolute; top: -1px; bottom: -1px; width: 18%; background: #ffebdf; box-shadow: 0 0 8px 3px #ff405e; z-index: 2; }
+.pem-invulnerable .pem-player::after { background: #ffbe65; border-style: dashed; }
+.pem-legend { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 16px; font-size: 12px; margin: 16px 0; }
+.pem-legend p { margin: 0; }
+.pem-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.pem-controls button { min-height: 44px; min-width: 44px; }
+.pem-message { min-height: 44px; color: #ffe1ad; }
+@media(max-width:500px) { .pem-legend { grid-template-columns: 1fr; } .pem-switch { font-size: 15px; } }

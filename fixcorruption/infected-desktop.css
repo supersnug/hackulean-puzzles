@@ -1,0 +1,242 @@
+.pid-scam-falling { pointer-events: none; animation: hk-interface-fall 1300ms cubic-bezier(.45,0,.9,.5) forwards; }
+.p5-desktop-mode { overflow: hidden; }
+.pid-desktop { position: fixed; inset: 0; z-index: 15000; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto; color: #e4d7e5; background: radial-gradient(ellipse at 65% 40%,#532435,#170e21 70%); font: 12px/1.45 "Courier New",monospace; }
+.pid-top { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #100c18; border-bottom: 1px solid #764451; }
+.pid-top strong,.pid-phase { display: block; }
+.pid-phase { color: #efb0b8; font-size: 11px; }
+.pid-save { font-size: 10px; color: #b0c8b5; align-self: center; white-space: nowrap; }
+.pid-workarea { position: relative; min-height: 0; overflow: hidden; }
+.pid-wallpaper { position: absolute; inset: 20% 10% auto 25%; text-align: center; color: #c99eb588; pointer-events: none; }
+.pid-wallpaper h1 { font: bold clamp(24px,4vw,48px)/1.2 monospace; }
+.pid-progress { color: #edb8c7; }
+.pid-shortcuts { position: absolute; inset: 8px auto 8px 8px; width: 120px; display: flex; flex-direction: column; gap: 7px; overflow: auto; }
+.pid-desktop button,.pid-desktop select,.pid-desktop input,.pid-desktop textarea { font: inherit; }
+.pid-desktop button { color: #e4f1e9; background: #30374d; border: 1px solid #69778d; border-radius: 3px; padding: 7px 10px; cursor: pointer; }
+.pid-desktop button:hover { background: #414b65; }
+.pid-desktop button:disabled { opacity: .5; cursor: default; }
+.pid-shortcuts button { min-height: 52px; font-size: 11px; background: #1c142ac7; border-color: #765467; text-align: left; }
+.pid-shortcuts button::before { content: "▣"; color: hsl(var(--app-hue) 55% 70%); font-size: 22px; margin-right: 7px; }
+.pid-window,.pid-error { position: absolute; box-sizing: border-box; width: min(570px,calc(100% - 12px)); border: 1px solid #8583a0; box-shadow: 0 12px 28px #0008; background: #181d2b; color: #d9e5e7; text-align: left; }
+.pid-window { height: min(540px,calc(100% - 12px)); display: grid; grid-template-rows: auto minmax(0,1fr); border-radius: 5px; }
+.pid-window[hidden],.pid-error[hidden] { display: none; }
+.pid-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 4px 6px 4px 12px; background: #343a55; touch-action: none; cursor: move; user-select: none; }
+.pid-titlebar strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pid-titlebar > span { display: flex; flex-shrink: 0; gap: 3px; }
+.pid-titlebar button { width: 30px; height: 28px; padding: 0; }
+.pid-window-body { overflow: auto; padding: 14px; overscroll-behavior: contain; }
+.pid-window-body h2 { margin: 0 0 12px; font: bold 18px/1.3 monospace; color: #bdebd8; }
+.pid-window-body h3 { color: #e7c69e; margin: 12px 0 6px; font-size: 12px; }
+.pid-window-body p { margin: 8px 0; }
+.pid-window-body > button { margin: 3px 6px 5px 0; overflow-wrap: anywhere; text-align: left; }
+.pid-window-body pre { font: 12px/1.55 monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #0e131e; padding: 12px; border: 1px solid #354154; }
+.pid-window-body select,.pid-window-body input,.pid-window-body textarea { box-sizing: border-box; min-width: 0; width: 100%; background: #101626; color: #dbf3e9; border: 1px solid #69778d; padding: 8px; }
+.pid-window-body textarea { min-height: 100px; resize: vertical; }
+.pid-window-body form label { display: block; margin: 8px 0; }
+.pid-window-body form label span { display: block; margin-bottom: 3px; }
+.pid-window-body ol { padding-left: 20px; }
+.pid-window-body li { margin: 8px 0; }
+.pid-operation { margin: 12px 0; border: 1px solid #3d5065; border-radius: 4px; padding: 10px; }
+.pid-operation summary { cursor: pointer; color: #bdebd8; }
+.pid-operation form { margin-top: 10px; }
+.pid-lead { color: #f0d491; }
+.pid-terminal-output { max-height: 270px; overflow: auto; }
+.pid-error { width: min(350px,calc(100% - 16px)); border-color: #cf647b; }
+.pid-error .pid-titlebar { background: #68273e; font-size: 10px; }
+.pid-error > p { margin: 12px; }
+.pid-error > button { margin: 0 12px 12px; }
+.pid-notice { margin: 0; min-height: 34px; padding: 7px 12px; background: #111827; border-top: 1px solid #334155; color: #d8dfab; font-size: 11px; }
+.pid-taskbar { display: flex; gap: 6px; align-items: center; padding: 7px; background: #252b40; border-top: 1px solid #7a8095; }
+.pid-taskbar > label { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+.pid-launcher { width: 140px; padding: 7px; background: #111827; color: #d9e5e7; border: 1px solid #7a8095; }
+.pid-tabs { display: flex; gap: 5px; flex: 1; min-width: 0; overflow-x: auto; }
+.pid-tabs button { flex: 0 0 auto; max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pid-maximized { inset: 4px !important; width: calc(100% - 8px); height: calc(100% - 8px); }
+.pid-desktop :focus-visible { outline: 2px solid #f7d890; outline-offset: 2px; }
+.pid-desktop[data-phase="clean"] { background: radial-gradient(ellipse at 65% 40%,#532435,#170e21 70%); }
+.pid-desktop[data-phase="clean"] .pid-phase { color: #efb0b8; }
+.pid-desktop.pid-entering { background: transparent; }
+.pid-entering::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 65% 40%,#532435,#170e21 70%); animation: pid-wallpaper-arrive 2600ms ease-in-out both; }
+.pid-entering .pid-wallpaper { animation: pid-interface-arrive 1400ms 700ms ease both; }
+.pid-entering .pid-top,.pid-entering .pid-taskbar,.pid-entering .pid-notice { animation: pid-interface-arrive 1000ms 1400ms ease both; }
+.pid-entering .pid-shortcuts { animation: pid-interface-arrive 1100ms 2100ms ease both; }
+.pid-entering .pid-error,.pid-entering .pid-window { animation: pid-interface-arrive 1000ms 3300ms ease both; }
+@keyframes pid-wallpaper-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pid-interface-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:650px) { .pid-top { padding: 7px 9px; font-size: 10px; } .pid-save { font-size: 8px; } .pid-phase { font-size: 10px; } .pid-shortcuts { width: 100px; } .pid-taskbar { flex-wrap: wrap; } .pid-taskbar > label { flex: 1; } .pid-tabs { flex-basis: 100%; min-height: 32px; } .pid-window { width: calc(100% - 12px); } .pid-window-body { padding: 10px; } .pid-notice { max-height: 70px; overflow: auto; } .pid-taskbar button { font-size: 10px; padding: 6px 8px; } .psh-panel { left: 8px; right: 8px; bottom: 8px; width: auto; } .psh-nodes { bottom: 190px; } }
+.pid-console-window { border-color: #5f8dd6; }
+.pid-console-window .pid-titlebar { background: linear-gradient(90deg,#1d3a63,#274b39); }
+.pid-console-window .pid-window-body { background: radial-gradient(ellipse at 50% 0%,#12263f,#0b1220 75%); }
+.pid-console-status { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #4f7fbb; border-radius: 4px; background: #0f1f36; color: #bfe0ff; font-size: 11px; }
+.pid-console-dot { width: 9px; height: 9px; border-radius: 50%; background: #67f0a8; box-shadow: 0 0 8px #67f0a8; }
+.pid-console-output { min-height: 110px; max-height: 220px; overflow: auto; border-left: 3px solid #4f7fbb; background: #081020; }
+.pid-console-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.pid-console-card { margin: 10px 0; padding: 10px; border: 1px solid #4f7fbb; border-radius: 5px; background: #0f1c33; }
+.pid-console-card h3 { margin: 0 0 8px; color: #a8cdf5; font-size: 13px; }
+.pid-console-card form { margin-top: 8px; }
+.pid-desktop[data-ruins] { pointer-events: none; }
+.pid-desktop[data-ruins="fallen"] { background: transparent; }
+.pid-desktop[data-ruins="cracking"] .pdr-cracks { position: absolute; inset: 0; z-index: 60; pointer-events: none; opacity: .55; }
+.pid-desktop[data-ruins="cracking"] .pdr-cracks svg { width: 100%; height: 100%; overflow: visible; }
+.pid-desktop[data-ruins="cracking"] .pdr-cracks path { fill: none; stroke: #ff4d5e; stroke-width: 3; filter: drop-shadow(0 0 6px #ff1e3c); stroke-dasharray: 100; stroke-dashoffset: 100; }
+.pid-desktop[data-ruins="cracking"] .pdr-crack-main { animation: pdr-draw 700ms ease-out forwards; }
+.pid-desktop[data-ruins="cracking"] .pdr-crack-branch { animation: pdr-draw 500ms ease-out forwards; }
+.pid-desktop[data-ruins="cracking"] .pdr-b1 { animation-delay: 450ms; }
+.pid-desktop[data-ruins="cracking"] .pdr-b2 { animation-delay: 580ms; }
+.pid-desktop[data-ruins="cracking"] .pdr-b3 { animation-delay: 710ms; }
+.pid-desktop[data-ruins="cracking"] .pdr-b4 { animation-delay: 840ms; }
+.pid-desktop[data-ruins="cracking"] .pdr-b5 { animation-delay: 970ms; }
+@keyframes pdr-draw { to { stroke-dashoffset: 0; } }
+.pid-desktop[data-ruins="fallen"] .pid-top,.pid-desktop[data-ruins="fallen"] .pid-workarea,.pid-desktop[data-ruins="fallen"] .pid-notice,.pid-desktop[data-ruins="fallen"] .pid-taskbar { animation: pid-scam-fall 1300ms var(--pdr-delay,0ms) cubic-bezier(.45,0,.9,.5) both; }
+.pid-desktop[data-ruins="fallen"] .pid-workarea { overflow: visible; }
+.pdr-grid { position: fixed; inset: 0; z-index: 14000; background-color: #10070d; background-image: linear-gradient(#ff355a38 1px,transparent 1px),linear-gradient(90deg,#ff355a38 1px,transparent 1px),radial-gradient(ellipse at center,#8d102726,transparent 75%); background-size: 32px 32px,32px 32px,100% 100%; opacity: 0; transition: opacity 900ms ease; }
+.pdr-grid.pdr-settled { opacity: 1; }
+.pdr-spider { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; color: #ff3434; }
+.pdr-spider svg { display: block; width: 100%; height: 100%; }
+.pdr-spider svg g { transform-origin: center; animation: p5-spider-legs 160ms alternate infinite; }
+.psh-stage { position: fixed; inset: 0; z-index: 14500; font: 12px/1.5 "Courier New",monospace; color: #ffd9de; pointer-events: none; }
+/* The stage stays transparent during the wake so the center spider (which
+   lives in the grid layer beneath) shows through. Once the rig goes live
+   the idle spider is hidden and the stage pins the opaque red behind. */
+.psh-stage.psh-live, .psh-stage.psh-done { background-color: #10070d; }
+.psh-stage.psh-live::before, .psh-stage.psh-done::before { content: ""; position: absolute; inset: 0; z-index: -1; background-color: #10070d; background-image: linear-gradient(#ff355a38 1px,transparent 1px),linear-gradient(90deg,#ff355a38 1px,transparent 1px),radial-gradient(ellipse at center,#8d102726,transparent 75%); background-size: 32px 32px,32px 32px,100% 100%; }
+/* Wake: panel hidden until the glitch reveal. */
+.psh-stage.psh-waking:not(.psh-awake) .psh-panel { opacity: 0; }
+.psh-stage.psh-glitching .psh-panel { animation: psh-glitch-in 900ms steps(3) both; }
+@keyframes psh-glitch-in { 0% { opacity: 0; transform: translateX(-8px); filter: hue-rotate(90deg); } 33% { opacity: .6; transform: translateX(6px); } 66% { opacity: .3; transform: translateX(-3px); filter: hue-rotate(-60deg); } 100% { opacity: 1; transform: none; filter: none; } }
+.psh-wins { position: absolute; inset: 0; pointer-events: none; }
+.psh-window, .psh-popup { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); width: min(430px,calc(100vw - 24px)); max-height: min(70vh,560px); overflow: auto; background: #181d2b; border: 1px solid #8583a0; border-radius: 5px; box-shadow: 0 12px 28px #000c; color: #d9e5e7; pointer-events: auto; }
+.psh-popup { border-color: #cf647b; z-index: 5; }
+.psh-popup .psh-titlebar { background: #68273e; }
+.psh-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 4px 6px 4px 12px; background: #343a55; }
+.psh-titlebar button { width: 30px; height: 28px; font: inherit; color: #e4f1e9; background: #30374d; border: 1px solid #69778d; border-radius: 3px; cursor: pointer; }
+.psh-window-body { padding: 14px; }
+.psh-window-body p { margin: 8px 0; }
+.psh-prompt { color: #bdebd8; font-weight: bold; }
+.psh-window-body form { margin-top: 10px; }
+.psh-window-body form label { display: block; margin: 8px 0; }
+.psh-window-body input { box-sizing: border-box; width: 100%; background: #101626; color: #dbf3e9; border: 1px solid #69778d; padding: 8px; font: inherit; }
+.psh-window-body form button { font: inherit; color: #e4f1e9; background: #30374d; border: 1px solid #69778d; border-radius: 3px; padding: 8px 12px; margin-top: 6px; cursor: pointer; }
+.psh-verdict { color: #f0d491; min-height: 18px; }
+.psh-log-excerpt { font: 12px/1.55 monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #0e131e; padding: 12px; border: 1px solid #354154; color: #7ef29a; }
+@media(max-width:650px) { .psh-window, .psh-popup { top: 40%; } }
+.psh-grid { position: absolute; inset: 0; }
+.psh-nodes { position: absolute; inset: 0; }
+.psh-node { position: absolute; width: 26px; height: 26px; margin: -13px; border: 1px solid #ff355a66; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; font: inherit; padding: 0; }
+.psh-node.psh-hot { background: #ff355a33; box-shadow: 0 0 12px #ff355a; border-color: #ff355a; animation: psh-pulse 900ms ease-in-out infinite; }
+@keyframes psh-pulse { 50% { box-shadow: 0 0 22px #ff355a; } }
+.pdr-spider.psh-fetching { animation: psh-fetch-off 2000ms ease-in forwards; }
+@keyframes psh-fetch-off { to { transform: translate(42vw,-32vh); } }
+.psh-rig { position: absolute; width: min(300px,72vw); transform: translate(-50%,-90%); transition: left 900ms ease-in-out, top 900ms ease-in-out; }
+.psh-stage .psh-rig { pointer-events: none; }
+.psh-rig.psh-dragging { animation: psh-drag-in 2600ms ease-out both; }
+.psh-rig.psh-dragging .psh-spider { animation: psh-haul 300ms ease-in-out infinite; }
+@keyframes psh-drag-in { from { transform: translate(46vw,-36vh) rotate(8deg); } to { transform: translate(-50%,-90%) rotate(0); } }
+@keyframes psh-haul { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+.psh-rig.psh-merging { transition: transform 1400ms ease-in, opacity 1400ms; transform: translate(-50%,-90%) scale(.15); opacity: 0; }
+/* Escape (Puzzle 7 key-chamber language): spider shrinks into the portal,
+   then the portal itself closes. The spider's node goes dark underneath. */
+.psh-rig.psh-escaping { animation: psh-escape 900ms ease-in forwards; }
+.psh-rig.psh-escaping .psh-spider { animation: psh-escape-spider 900ms ease-in forwards; }
+@keyframes psh-escape { to { scale: .05; opacity: 0; } }
+@keyframes psh-escape-spider { to { transform: translateY(0) rotate(90deg) scale(.4); } }
+.psh-portal { position: absolute; transform: translate(-50%,-50%); transition: transform 600ms ease; }
+.psh-portal.psh-portal-closed { transform: translate(-50%,-50%) scale(0); }
+/* Post-escape camera dive: true 3D push through the screen. The stage gets
+   perspective; panel, portal, and grid translate toward the viewer at
+   different depths (parallax) instead of inflating in place. Panel passes
+   first, then the grid floods past. Endpoint only. */
+.psh-stage.psh-diving { perspective: 600px; animation: psh-dive-backdrop 2600ms linear both; }
+.psh-stage.psh-diving .psh-panel { animation: psh-panel-behind 1800ms linear forwards; transform-origin: 20% 90%; will-change: transform, opacity; }
+.psh-stage.psh-diving::before { animation: psh-grid-through 2600ms linear forwards; will-change: transform, opacity; }
+.psh-stage.psh-diving .psh-portal { animation: psh-portal-behind 1800ms linear forwards; will-change: transform, opacity; }
+/* The panel is a separate floating box: it simply passes faster than the
+   grid (1800ms vs 2600ms) with no extra motion. */
+@keyframes psh-panel-behind { 0% { transform: translateZ(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateZ(680px); opacity: 0; } }
+@keyframes psh-dive-backdrop { from { background-color: #10070d; } to { background-color: #05030a; } }
+@keyframes psh-grid-through {
+  from { transform: translateZ(0); opacity: 1; }
+  80% { opacity: 0; }
+  to { transform: translateZ(700px); opacity: 0; }
+}
+@keyframes psh-portal-behind { 0% { transform: translate(-50%,-50%) translateZ(0); opacity: 1; } 100% { transform: translate(-50%,-50%) translateZ(450px); opacity: 0; } }
+.psh-node.psh-dark { border-color: #3a1520; background: #1a0a10; box-shadow: none; animation: none; }
+/* System core: slow approach to a glowing red sphere that sheds errors.
+   Endpoint only — the core does nothing yet. */
+.psc-stage { position: fixed; inset: 0; z-index: 14600; font: 12px/1.5 "Courier New",monospace; background: #05030a; }
+.psc-void { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%,#1a0710 0%,transparent 70%); opacity: 0; transition: opacity 2000ms ease; }
+.psc-stage.psc-arrived .psc-void { opacity: 1; }
+.psc-core { position: absolute; left: 50%; top: 55%; transform: translate(-50%,-50%); text-align: center; }
+.psc-core h2 { color: #ff8d9a; font-size: 14px; letter-spacing: .3em; margin: 0 0 18px; }
+.psc-stage.psc-approaching { animation: psc-camera-in 8000ms linear both; transform-origin: 50% 55%; }
+@keyframes psc-camera-in { from { transform: scale(.12); opacity: 0; } 25% { opacity: 1; } to { transform: scale(1.7); } }
+.psc-stage.psc-approaching .psc-core { transform: translate(-50%,-50%) scale(1); }
+.psc-stage.psc-arrived { transform: scale(1.7); transform-origin: 50% 55%; }
+.psc-stage.psc-instant, .psc-stage.psc-instant .psc-core { animation: none !important; }
+.psc-stage.psc-instant { transform-origin: 50% 55%; }
+.psc-stage.psc-arrived .psc-core { transform: translate(-50%,-50%) scale(1); }
+.psc-orb { width: clamp(90px,18vmin,170px); height: clamp(90px,18vmin,170px); margin: 0 auto; border-radius: 50%; background: #ff2038; box-shadow: 0 0 40px #ff2038,0 0 120px #ff203888,0 0 220px #ff203844; animation: psc-pulse 2600ms ease-in-out infinite; }
+@keyframes psc-pulse { 50% { box-shadow: 0 0 60px #ff2038,0 0 160px #ff203899,0 0 260px #ff203855; } }
+.psc-errors { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.psc-error { position: absolute; left: 50%; top: 55%; padding: 4px 8px; background: #140a12ee; border: 1px solid #dc4c69; color: #ffb3bb; font-size: 10px; white-space: nowrap; animation: psc-error-burst 4500ms linear forwards; }
+@keyframes psc-error-burst { from { transform: translate(-50%,-50%) scale(1); } 100% { transform: translate(calc(-50% + var(--psc-dx,0px)),calc(-50% + var(--psc-dy,-200px))) scale(1.6); } }
+/* Core finale: zoom into the nest, hold-to-charge shockwave, zoom out,
+   auto purge red→blue, shockwave, implosion, crack, portal suction. */
+.psc-stage.psh-diving ~ .psc-stage { pointer-events: none; }
+.psc-orb[data-armed] { transition: transform 300ms; }
+.psc-orb[data-armed]:hover { transform: scale(1.06); }
+/* Cross the sphere's surface before switching to the full-screen interior. */
+.psc-stage.psc-zooming .psc-orb { animation: psc-core-crossing 1600ms ease-in both; }
+.psc-stage.psc-zoom-out .psc-orb { animation: psc-core-crossing 1800ms ease-in reverse both; }
+@keyframes psc-core-crossing {
+  from { transform: scale(1); }
+  to { transform: scale(var(--psc-crossing-scale)); background: #4b101a; }
+}
+.psc-stage.psc-nest {
+  transform: none;
+  background: radial-gradient(ellipse at 50% 55%, #4b101a 0%, #3d0c15 48%, #21060d 100%);
+}
+.psc-stage.psc-nest .psc-core, .psc-stage.psc-nest .psc-void { visibility: hidden; }
+.psc-nest-layer { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.psc-nest-spider { position: absolute; width: 64px; height: 64px; margin: -32px; color: #ff3434; }
+.psc-nest-spider svg { width: 100%; height: 100%; }
+.psc-nest-spider svg g { transform-origin: center; animation: p5-spider-legs 160ms alternate infinite; }
+.psc-nest-spider.psc-dead { transition: transform 600ms ease-in, opacity 600ms; transform: scale(0) rotate(90deg); opacity: 0; }
+.psc-blast-ring { position: absolute; left: 50%; top: 55%; width: 60px; height: 60px; margin: -30px; border: 3px solid #fff; border-radius: 50%; opacity: 0; pointer-events: none; }
+.psc-blast-ring.psc-charging { opacity: 1; animation: psc-charge 1200ms ease-out infinite; }
+@keyframes psc-charge { from { transform: scale(.6); } to { transform: scale(2.2); } }
+.psc-blast-ring.psc-blast { opacity: 1; animation: psc-blast-wave 900ms ease-out forwards; }
+@keyframes psc-blast-wave { from { transform: scale(.6); opacity: 1; } to { transform: scale(14); opacity: 0; } }
+.psc-nest-status { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); margin: 0; padding: 8px 14px; background: #140a12ee; border: 1px solid #dc4c69; color: #ffb3bb; font-size: 12px; white-space: nowrap; }
+.psc-stage.psc-purge .psc-orb { background: #2f6bff; box-shadow: 0 0 40px #2f6bff,0 0 120px #2f6bff88,0 0 220px #2f6bff44; animation: psc-purge-in 2400ms ease-in-out both; }
+@keyframes psc-purge-in { 0% { background: #ff2038; box-shadow: 0 0 40px #ff2038,0 0 120px #ff203888; } 55% { background: #7a2f5e; } 100% { background: #2f6bff; box-shadow: 0 0 40px #2f6bff,0 0 120px #2f6bff88,0 0 220px #2f6bff44; } }
+.psc-stage.psc-purge .psc-core h2 { color: #9ec1ff; }
+.psc-shockwave { position: fixed; width: 40px; height: 40px; margin: -20px; border: 3px solid #cfe0ff; border-radius: 50%; box-shadow: 0 0 30px #2f6bff; pointer-events: none; animation: psc-shock-expand 1300ms ease-out forwards; }
+@keyframes psc-shock-expand { to { transform: scale(40); opacity: 0; } }
+.psc-stage.psc-implode .psc-orb { animation: psc-implode 1400ms ease-in forwards; }
+@keyframes psc-implode { 40% { transform: scale(1.25); } 100% { transform: scale(0); opacity: 0; } }
+.psc-stage.psc-implode .psc-core h2 { opacity: 0; transition: opacity 600ms; }
+.psc-stage.psc-cracked::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(#9ec1ff33 1px,transparent 1px),linear-gradient(90deg,#9ec1ff33 1px,transparent 1px); background-size: 32px 32px; animation: psc-crack-blue 800ms steps(3) both; }
+@keyframes psc-crack-blue { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: none; } }
+.psc-portal { position: absolute; left: 50%; top: 52%; z-index: 5; }
+/* Suction uses the established portal-expand language: the portal consumes
+   the screen. No custom fade-out. */
+.psc-stage.psc-suction { pointer-events: none; }
+.psc-stage.psc-suction .psc-core, .psc-stage.psc-suction .psc-errors { opacity: 0; transition: opacity 600ms; }
+@media(max-width:650px) { .psc-nest-spider { width: 48px; height: 48px; margin: -24px; } .psc-nest-status { font-size: 10px; bottom: 4%; } }
+.psh-crt { border: 6px solid #2b2b33; border-radius: 8px; background: #0a0f0a; box-shadow: 0 0 24px #000c; }
+.psh-screen { min-height: 64px; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; color: #7ef29a; font-size: 11px; }
+.psh-spider { position: absolute; left: 50%; bottom: -34px; width: 64px; height: 64px; margin-left: -32px; color: #ff3434; }
+.psh-spider svg { width: 100%; height: 100%; }
+.psh-spider svg g { transform-origin: center; animation: p5-spider-legs 160ms alternate infinite; }
+.psh-panel { position: absolute; left: 12px; bottom: 12px; width: min(360px,calc(100vw - 24px)); padding: 12px; background: #140a12ee; border: 1px solid #dc4c69; border-radius: 6px; pointer-events: auto; }
+.psh-panel h2 { margin: 0 0 6px; font-size: 14px; letter-spacing: .12em; color: #ff8d9a; }
+.psh-status { margin: 0 0 8px; color: #ffe3e6; }
+.psh-track { height: 8px; background: #451324; }
+.psh-track i { display: block; height: 100%; width: 0; background: #ff526d; }
+.psh-hack-label { display: block; margin-bottom: 4px; font-size: 11px; color: #ffb3bb; }
+.psh-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.psh-tools button { font: inherit; color: #e4f1e9; background: #30374d; border: 1px solid #69778d; border-radius: 3px; padding: 8px 10px; cursor: pointer; }
+.psh-tools button:hover { background: #414b65; }
+.psh-score { margin: 8px 0 0; color: #f0d491; font-size: 11px; }
+.psh-portal { position: absolute; transform: translate(-50%,-50%); }
+.psh-stage.psh-done .psh-tools button { opacity: .5; }

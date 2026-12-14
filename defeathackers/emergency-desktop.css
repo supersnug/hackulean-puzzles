@@ -1,0 +1,32 @@
+.ped-challenge { max-width: 1200px; }
+.ped-summary { color: #ffdfab; padding: 12px 0; font-weight: bold; }
+.ped-desktop { border: 2px solid #b77883; background: #280b1a; }
+.ped-workarea { position: relative; height: clamp(490px,65vh,720px); overflow: hidden; background: linear-gradient(135deg,#391022,#160c23); }
+.ped-shortcuts { display: grid; grid-template-columns: repeat(2,110px); gap: 12px; padding: 18px; }
+.ped-shortcuts button { min-height: 65px; font-size: 12px; background: #8b436233; }
+.ped-taskbar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; background: #451429; border-top: 1px solid #b77883; }
+.ped-taskbar label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ped-tabs { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; }
+.ped-taskbar button,.ped-taskbar select { font-size: 11px; }
+.ped-window,.ped-workarea .ped-error { position: absolute; inset: auto; box-sizing: border-box; margin: 0; width: min(570px,calc(100% - 12px)); max-height: calc(100% - 12px); border: 1px solid #b77883; border-radius: 3px; background: #1b1020; color: #f0d9e4; box-shadow: 0 12px 35px #0009; padding: 0; overflow: hidden; display: flex; flex-direction: column; font: 13px/1.5 "Courier New",monospace; }
+.ped-window[hidden] { display: none; }
+.ped-workarea .ped-error { width: min(330px,calc(100% - 12px)); border-color: #ff6675; background: #100e19; }
+.ped-titlebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 9px; color: #ffd9e4; background: #702c49; cursor: grab; touch-action: none; user-select: none; flex: 0 0 auto; }
+.ped-titlebar > span { display: flex; gap: 5px; }
+.ped-titlebar button { min-width: 30px; padding: 2px 7px; font-size: 17px; }
+.ped-workarea .hk-error-bar { background: #ff667528; color: #ff6675; letter-spacing: 0; }
+.ped-error > button { align-self: flex-end; margin: 0 12px 12px; }
+.ped-error .hk-error-content { padding: 12px; overflow: auto; }
+.ped-error h3 { margin: 0 0 6px; }
+.ped-error p { font-size: 12px; }
+.ped-app-body { padding: 16px; overflow: auto; min-height: 0; }
+.ped-app-body label { display: block; margin: 8px 0; }
+.ped-desktop select,.ped-desktop input { max-width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #997285; color: #f4e9ef; background: #26162b; font: inherit; }
+.ped-app-body select { width: 100%; }
+.ped-app-body input { width: 100%; }
+.ped-app-body button { margin: 5px 6px 5px 0; font-size: 12px; }
+.ped-app-body pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0b0d13; border-left: 2px solid #8e637d; padding: 12px; font: 12px/1.6 monospace; }
+.ped-terminal-output { max-height: 240px; overflow: auto; color: #b9ecd1; }
+.ped-notice { white-space: pre-wrap; overflow-wrap: anywhere; color: #ffdfab; min-height: 45px; }
+.ped-desktop :focus-visible { outline: 2px solid #aaf0dd; outline-offset: 2px; }
+@media(max-width:500px) { .ped-titlebar { font-size: 11px; } .ped-app-body { padding: 10px; } .ped-shortcuts { grid-template-columns: repeat(2,minmax(0,1fr)); } }

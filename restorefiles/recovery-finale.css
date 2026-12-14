@@ -1,0 +1,51 @@
+.rf-layer { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.rf-status { position: absolute; z-index: 95; top: 12px; left: 12px; right: 12px; padding: 8px; text-align: center; background: #03140fee; border: 1px solid #77efb5; color: #b5ffcf; font: bold 12px/1.5 monospace; }
+.rf-status[hidden] { display: none; }
+.rf-spider { width: 64px; height: 64px; z-index: 55; }
+.rf-returning-spider { width: 32px; height: 32px; }
+.rf-returning-spider.rf-grown { width: 64px; height: 64px; }
+.rf-debris { position: absolute; z-index: 75; box-sizing: border-box; margin: 0; pointer-events: none; animation: sb-fall 1.4s ease-in forwards; }
+.rf-terminal { z-index: 45; height: min(220px,30vh); }
+.rf-pull-rig { position: absolute; z-index: 55; inset: 0; pointer-events: none; animation: rf-terminal-pull 3.2s linear both; }
+@keyframes rf-terminal-pull { 0%,8% { transform: translateY(var(--pull-distance)); } 24%,31% { transform: translateY(calc(var(--pull-distance) * .72)); } 48%,55% { transform: translateY(calc(var(--pull-distance) * .44)); } 72%,79% { transform: translateY(calc(var(--pull-distance) * .18)); } 96%,100% { transform: translateY(0); } }
+.rf-terminal-grips { position: absolute; z-index: 54; width: 120px; height: 68px; }
+.rf-terminal-grips svg { width: 100%; height: 100%; overflow: visible; }
+.rf-terminal-grips path { fill: none; stroke: #ff3434; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 2px 2px #000); }
+.rf-laser { z-index: 70; }
+.rf-scanner { position: absolute; z-index: 80; inset: 0; background: radial-gradient(circle 95px at var(--light-x,-500px) var(--light-y,-500px), transparent 0 60px,#0005 80px,#000 96px); }
+.rf-hidden-spider { filter: drop-shadow(0 0 calc(var(--scan-progress,0) * 18px) #9affa6); }
+.rf-scanline { position: absolute; z-index: 81; inset: 0; border-top: 2px solid #65ffaf33; animation: rf-scan 3s linear infinite; }
+@keyframes rf-scan { from { translate: 0 10vh; } to { translate: 0 100vh; } }
+.rf-rebuilding { animation: rf-rebuild .7s ease-out; }
+@keyframes rf-rebuild { from { transform: translateY(-40px) scaleY(.1); filter: brightness(4); } to { transform: none; filter: none; } }
+.rf-cage { z-index: 65; pointer-events: auto; touch-action: none; cursor: grab; }
+.rf-dragging { cursor: grabbing; box-shadow: 0 0 18px #a9ffca; }
+.rf-lane { position: absolute; z-index: 48; top: 0; bottom: 0; width: 24px; transform: translateX(-50%); border-left: 2px dashed #64dbff77; border-right: 2px dashed #64dbff77; background: #64dbff08; }
+.rf-lane span { position: absolute; top: 14%; color: #9beaff; font: 10px monospace; writing-mode: vertical-rl; }
+.rf-lane-firing { background: #9beaff; box-shadow: 0 0 22px 8px #64dbff; }
+.sa-underlay .recovery-status button.rf-infected { color: #ffc0c7; background: #631e2a; border-color: #ff516b; box-shadow: 0 0 14px #ff385d55; }
+.rf-terminal-piece { position: absolute; z-index: 60; overflow: hidden; animation: rf-upper-fall 3s ease-in forwards; }
+.rf-terminal-piece-1 { animation-name: rf-lower-fall; }
+@keyframes rf-upper-fall { 15% { transform: translateY(-8px) rotate(2deg); } to { transform: translateY(110vh) rotate(25deg); opacity: .5; } }
+@keyframes rf-lower-fall { 15% { transform: translateY(8px) rotate(-2deg); } to { transform: translateY(110vh) rotate(-25deg); opacity: .5; } }
+.rf-cut-guide { position: absolute; z-index: 66; border-top: 2px dashed #9beaff; }
+.rf-cut-beam { z-index: 67; }
+.rf-exit-cover { position: absolute; z-index: 56; box-sizing: border-box; pointer-events: none; }
+.rf-escape-path { position: absolute; inset: 0; z-index: 55; pointer-events: none; }
+.rf-glitch-cursor { position: absolute; z-index: 85; transform: translate(-50%,-50%); }
+.rf-glitch-spider svg g { transform-origin: 32px 32px; animation: hk-spider-crawl .16s steps(2) infinite; }
+.rf-glitch-cursor[hidden] { display: none; }
+.rf-scan-entering, .rf-game-entering { animation: rf-game-fade-in .65s ease-out both; }
+.rf-scan-leaving { animation: rf-game-fade-out .65s ease-in both; }
+.rf-game-leaving { animation: rf-game-fade-out .45s ease-in both; }
+@keyframes rf-game-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rf-game-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.rf-glitch-pulse { position: absolute; z-index: 84; width: 60px; height: 60px; border: 3px solid #a4ffcf; box-shadow: -5px 0 #ff527e,5px 0 #61d4ff,0 0 20px #baffdc; pointer-events: none; animation: rf-power-pulse 1s ease-out both; }
+@keyframes rf-power-pulse { from { transform: translate(-50%,-50%) scale(.3) rotate(-15deg); opacity: 1; } to { transform: translate(-50%,-50%) scale(30) rotate(20deg); opacity: 0; } }
+.rf-portal { position: absolute; z-index: 42; width: 70px; height: 70px; margin: -35px 0 0 -35px; pointer-events: none; cursor: default; }
+.rf-screen-consuming { animation: rf-camera-entry 2.4s cubic-bezier(.65,.05,.9,.3) forwards; pointer-events: none; }
+@keyframes rf-camera-entry { from { transform: translate(0,0) scale(1); } to { transform: translate(var(--camera-x),var(--camera-y)) scale(var(--camera-scale)); } }
+@media (prefers-reduced-motion: reduce) { .rf-screen-consuming { animation-name: rf-game-fade-out; } }
+@media (max-width: 500px) { .rf-status { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .rf-scanline, .rf-glitch-spider svg g { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rf-scan-entering, .rf-game-entering, .rf-scan-leaving, .rf-game-leaving, .rf-glitch-pulse { animation-duration: .01s; } }

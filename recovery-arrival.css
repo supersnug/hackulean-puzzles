@@ -1,0 +1,29 @@
+.recovered-arrival {
+  position: fixed;
+  z-index: 2147483646;
+  top: 24px;
+  left: 50%;
+  width: min(420px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 16px 22px;
+  border: 1px solid #7ef29a;
+  background: #03130ff5;
+  box-shadow: 0 0 32px #7ef29a44;
+  color: #b6ffcd;
+  text-align: center;
+  pointer-events: none;
+  font-family: "Courier New", monospace;
+  animation: recovered-arrival 1.8s ease-in-out both;
+}
+.recovered-arrival strong { display: block; font-size: 24px; letter-spacing: .14em; }
+.recovered-arrival span { display: block; margin-top: 7px; font-size: 11px; letter-spacing: .1em; }
+@keyframes recovered-arrival {
+  0% { opacity: 0; translate: 0 -16px; }
+  12%, 65% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recovered-arrival { animation-name: recovered-arrival-fade; }
+  @keyframes recovered-arrival-fade { 0%, 100% { opacity: 0; } 12%, 65% { opacity: 1; } }
+}

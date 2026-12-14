@@ -1,0 +1,12 @@
+.pfl-lock { position: relative; }
+.pfl-lock.plp-filled > svg { filter: drop-shadow(0 0 8px #ffe29b66); }
+.pfl-lock .plp-inserted { position: absolute; left: 50%; top: 60%; width: 54px; height: 27px; transform: translateY(-50%); pointer-events: none; }
+.pfl-lock .plp-inserted svg { fill: none; stroke: #ffe29b; stroke-width: 4; }
+.pfl-lock .plp-inserted circle { fill: none; stroke-width: 4; }
+.plp-portal-scene { position: fixed; inset: 0; z-index: 100004; display: grid; place-items: center; background: #050812; overflow: hidden; pointer-events: auto; }
+.plp-portal { position: relative; width: 70px; height: 70px; margin: 0; transform: scale(var(--plp-start-scale, 2)); pointer-events: none; cursor: default; }
+.plp-screen-skin { overflow: visible; }
+.plp-background-falling { animation: plp-fall 1600ms cubic-bezier(.45,0,.9,.5) forwards; }
+.plp-suction .plp-portal { animation: plp-enter 1800ms cubic-bezier(.55,0,.85,.45) forwards; }
+@keyframes plp-fall { to { transform: translateY(calc(100dvh + 300px)) rotate(7deg); } }
+@keyframes plp-enter { to { transform: scale(100); filter: brightness(4); } }

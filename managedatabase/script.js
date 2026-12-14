@@ -1,11 +1,17 @@
 (() => {
   if (window.HackuleanKnowledge.isCorrupted()) return;
+  const recovery = window.HackuleanRecoveryState;
+  const secretViewer = recovery?.isPuzzleSixSecretEligible() === true;
+
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
   const TITLE_BLOCKER_KEY = "hackulean_managedatabase_manager_open";
   const RECORD_STATE_KEY = "hackulean_managedatabase_record_collections";
   const FRAGMENT_SEED_KEY = "hackulean_managedatabase_fragment_seed";
+  const SECRET_SEED_KEY = "hackulean_puzzle06_secret_viewer_seed";
+  let secretSeed;
+  let secretSpider;
 
   const loadingScreen = document.getElementById("loading-screen");
   const loadingLines = document.getElementById("loading-lines");
@@ -159,14 +165,18 @@
     },
   ];
 
-  function generateSeed() {
+  function createSeed() {
     const values = new Uint32Array(2);
     if (window.crypto?.getRandomValues) window.crypto.getRandomValues(values);
     else {
       values[0] = Date.now();
       values[1] = Math.floor(Math.random() * 0xffffffff);
     }
-    const seed = Array.from(values, (value) => value.toString(16).padStart(8, "0")).join("");
+    return Array.from(values, (value) => value.toString(16).padStart(8, "0")).join("");
+  }
+
+  function generateSeed() {
+    const seed = createSeed();
     if (!window.HackuleanMP2State?.isActive()) {
       try { localStorage.setItem(FRAGMENT_SEED_KEY, seed); } catch (_error) {}
     }
@@ -174,6 +184,14 @@
   }
 
   function getSeed() {
+    if (secretViewer) {
+      if (!secretSeed) {
+        secretSeed = createSeed();
+        try { localStorage.setItem(SECRET_SEED_KEY, secretSeed); } catch (_error) {}
+      }
+      return secretSeed;
+    }
+
     const sharedSeed = window.HackuleanMP2State?.getSeed(generateSeed);
     if (sharedSeed) return sharedSeed;
     try {
@@ -438,7 +456,8 @@
       row.className = "record-row";
       row.type = "button";
       Object.assign(row.dataset, { record, type, integrity, fragments, owner, lock });
-      const [rowMarker, rowMarkerClass] = type === "VIRUS" ? collectionMarkers.VIRUS : [marker, markerClass];
+      const [rowMarker, rowMarkerClass] = type === "VIRUS" ? collectionMarkers.VIRUS :
+        secretSpider?.isMoved(record) ? collectionMarkers.NORMAL : [marker, markerClass];
       row.classList.toggle("is-virus-candidate", type === "VIRUS");
       row.classList.toggle("is-event-selected", selectedEventRecordIds.has(record));
       row.innerHTML = `<span><i class="${rowMarkerClass}" aria-hidden="true">${rowMarker}</i> ${record}</span><span>${type}</span><span class="${integrityClass(integrity)}">${integrity}%</span><span>${modified}</span>`;
@@ -458,6 +477,7 @@
     recordCount.textContent = `${records.length} OF ${records.length} RECORDS`;
     updateEventControls();
     updateAnomalyCounter();
+    secretSpider?.markClues();
   }
 
   function renderMemory(frozen = false) {
@@ -577,24 +597,27 @@
     }));
   }
 
-  collectionButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      collectionButtons.forEach((candidate) => candidate.classList.toggle("active", candidate === button));
-      renderCollection(button.dataset.collection);
-    });
-  });
+  function selectCollection(collection) {
+    collectionButtons.forEach(button => button.classList.toggle("active", button.dataset.collection === collection));
+    renderCollection(collection);
+  }
 
-  managerTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      managerTabs.forEach((candidate) => candidate.classList.toggle("active", candidate === tab));
-      managerPanels.forEach((panel) => panel.classList.toggle("active", panel.id === tab.dataset.panel));
-      if (tab.dataset.panel === "memory-panel") startMemoryStream();
-      else {
-        unfreezeMemory();
-        stopMemoryStream();
-      }
-    });
-  });
+  function selectPanel(panel) {
+    managerTabs.forEach(tab => tab.classList.toggle("active", tab.dataset.panel === panel));
+    managerPanels.forEach(candidate => candidate.classList.toggle("active", candidate.id === panel));
+    if (panel === "memory-panel") startMemoryStream();
+    else {
+      unfreezeMemory();
+      stopMemoryStream();
+    }
+  }
+
+  collectionButtons.forEach(button => button.addEventListener("click", () => {
+    selectCollection(button.dataset.collection);
+    secretSpider?.visit(button.dataset.collection);
+  }));
+
+  managerTabs.forEach(tab => tab.addEventListener("click", () => selectPanel(tab.dataset.panel)));
 
   freezeFrameButton.addEventListener("click", () => {
     if (memoryIsFrozen) return;
@@ -1030,7 +1053,7 @@
     }
 
     function keyHandler(event) {
-      if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
+      if (window.HackuleanMovementKeys.jumps(event)) {
         event.preventDefault();
         jump();
       }
@@ -1540,14 +1563,16 @@
     },60_000);
   }
 
-  function startDamageGame(mp2Mode = false) {
+  function startDamageGame(mp2Mode = false, onInfectedComplete) {
+    const infected = Boolean(onInfectedComplete);
     const context = damageCanvas.getContext("2d");
     const random = seededRandom(hashSeed(`${getSeed()}|data-damage-game${mp2Mode ? "|mp2" : ""}`));
-    const finalCount = mp2Mode ? 10 : 5;
+    const finalCount = infected ? 8 : mp2Mode ? 10 : 5;
+    const limit = infected ? 105_000 : 120_000;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let previousTime = performance.now();
-    let timeRemaining = 120_000;
+    let timeRemaining = limit;
     let hearts = 5;
     let maxHearts = 5;
     let collected = 0;
@@ -1561,27 +1586,39 @@
     let yellowSpawnClock = 0;
     let finished = false;
     let portal = null;
+    let infectedExit;
     let slashClock = 0;
     let slash = null;
-    let checkpoint = { timeRemaining: 120_000, collected: 0, bonusCollected: 0, plusCount: 0 };
+    let checkpoint = { timeRemaining: limit, collected: 0, bonusCollected: 0, plusCount: 0 };
     const cursor = { x: width / 2, y: height / 2 };
-    const pluses = Array.from({ length: mp2Mode ? 13 : 5 }, (_, index) => ({
-      x: 110 + random() * Math.max(160, width - 220),
-      y: 120 + random() * Math.max(120, height - 240),
+    const pluses = Array.from({ length: infected ? finalCount : mp2Mode ? 13 : 5 }, (_, index) => ({
+      x: infected ? width * (.14 + random() * .72) : 110 + random() * Math.max(160, width - 220),
+      y: infected ? height * (.23 + random() * .61) : 120 + random() * Math.max(120, height - 240),
       collected: false,
       index,
-      unlockAt: index * (mp2Mode ? 9_000 : 24_000),
-      bonus: mp2Mode && index >= 9 && index <= 11,
+      unlockAt: index * (infected ? 6700 : mp2Mode ? 9_000 : 24_000),
+      bonus: !infected && mp2Mode && index >= 9 && index <= 11,
       stage: mp2Mode ? (index < 9 ? index + 1 : index === 12 ? 10 : 9) : index + 1,
     }));
     let xs = [];
     let jetpacks = [];
     let yellowJetpacks = [];
+    let infectionClock = 0;
+    let infectionSpiders = [];
+    const infectedArt = new Image();
+    if (infected) infectedArt.src = "../runner-spider.svg?v=2";
 
     function resizeDamageGame() {
       const ratio = window.devicePixelRatio || 1;
+      if (infected) {
+        pluses.forEach(plus => {
+          plus.x *= window.innerWidth / width;
+          plus.y *= window.innerHeight / height;
+        });
+      }
       width = window.innerWidth;
       height = window.innerHeight;
+      if (portal && infected) portal = { x: width / 2, y: height / 2 };
       damageCanvas.width = Math.floor(width * ratio);
       damageCanvas.height = Math.floor(height * ratio);
       damageCanvas.style.width = `${width}px`;
@@ -1610,12 +1647,18 @@
       yellowLaunchClock = 0;
       yellowSpawnCount = 0;
       yellowSpawnClock = 0;
+      infectionClock = 0;
+      infectionSpiders = [];
+      if (infected) {
+        slashClock = 0;
+        slash = null;
+      }
       if (fullReset) {
-        timeRemaining = 120_000;
+        timeRemaining = limit;
         collected = 0;
         bonusCollected = 0;
         maxHearts = 5;
-        checkpoint = { timeRemaining: 120_000, collected: 0, bonusCollected: 0, plusCount: 0 };
+        checkpoint = { timeRemaining: limit, collected: 0, bonusCollected: 0, plusCount: 0 };
         pluses.forEach((plus) => { plus.collected = false; });
       } else {
         timeRemaining = checkpoint.timeRemaining;
@@ -1624,9 +1667,11 @@
         pluses.forEach((plus, index) => { plus.collected = index < (checkpoint.plusCount || 0); });
       }
       makeXs(3 + Math.floor(collected / 2));
-      damageMessage.textContent = fullReset ? "RECOVERY RESET" : "CHECKPOINT RESTORED";
-      damageMessage.classList.remove("hidden");
-      window.setTimeout(() => damageMessage.classList.add("hidden"), 650);
+      if (!infected) {
+        damageMessage.textContent = fullReset ? "RECOVERY RESET" : "CHECKPOINT RESTORED";
+        damageMessage.classList.remove("hidden");
+        window.setTimeout(() => damageMessage.classList.add("hidden"), 650);
+      }
     }
 
     function updateHud() {
@@ -1671,7 +1716,7 @@
     }
 
     function collectPlus(plus) {
-      if (120_000 - timeRemaining < plus.unlockAt) return;
+      if (limit - timeRemaining < plus.unlockAt) return;
       plus.collected = true;
       if (plus.bonus) bonusCollected += 1;
       else collected = plus.stage;
@@ -1684,28 +1729,40 @@
         jetpacks = [];
         yellowJetpacks = [];
         yellowStaging = false;
+        infectionSpiders = [];
       }
       updateHud();
     }
 
     function clickDamageGame(event) {
+      if (infected) pointerMove(event);
       if (portal && distance(cursor, portal) < 36) {
         finishDamageGame();
         return;
       }
-      const elapsed = 120_000 - timeRemaining;
+      const elapsed = limit - timeRemaining;
       const nextPlus = pluses.find((candidate) => !candidate.collected);
       const plus = nextPlus && elapsed >= nextPlus.unlockAt && distance(cursor, nextPlus) < 30 ? nextPlus : null;
       if (plus) collectPlus(plus);
     }
 
-    function finishDamageGame() {
-      if (finished) return;
+    function stopDamageGame() {
       finished = true;
       window.cancelAnimationFrame(damageGameFrame);
       window.removeEventListener("resize", resizeDamageGame);
       damageCanvas.removeEventListener("pointermove", pointerMove);
       damageCanvas.removeEventListener("pointerdown", clickDamageGame);
+      infectedExit?.remove();
+    }
+
+    function finishDamageGame() {
+      if (finished) return;
+      stopDamageGame();
+      if (infected) {
+        damageGame.classList.add("hidden");
+        onInfectedComplete();
+        return;
+      }
       if (mp2Mode) {
         const restartCompletionBattle = () => startMp2CompletionBattle(restartCompletionBattle);
         startMp2CompletionBattle(restartCompletionBattle);
@@ -1756,6 +1813,22 @@
         }
       }
 
+      if (infected && collected >= 2 && collected < finalCount) {
+        infectionClock += delta;
+        if (infectionClock >= 4.4 - collected * .3) {
+          infectionClock = 0;
+          const left = cursor.x > width / 2;
+          infectionSpiders.push({ x: left ? -32 : width + 32, y: height * (.19 + random() * .65) });
+        }
+        infectionSpiders.forEach(spider => {
+          const angle = Math.atan2(cursor.y - spider.y, cursor.x - spider.x);
+          spider.x += Math.cos(angle) * delta * (61 + collected * 7);
+          spider.y += Math.sin(angle) * delta * (61 + collected * 7);
+          if (distance(spider, cursor) < 26) damage(1);
+        });
+        infectionSpiders = infectionSpiders.slice(-4);
+      }
+
       xs.forEach((x) => {
         if (now < x.frozenUntil) return;
         const direction = collected >= finalCount ? Math.atan2(x.y - cursor.y, x.x - cursor.x) : Math.atan2(cursor.y - x.y, cursor.x - x.x);
@@ -1795,7 +1868,18 @@
         if (slash && now >= slash.activatesAt && now < slash.until && Math.abs(cursor.y - slash.y) < 11) damage(collected >= 8 ? 1 : .5);
         if (slash && now >= slash.until) slash = null;
       }
-      if (collected >= finalCount && !xs.length && !portal) portal = { x: width / 2, y: height / 2 };
+      if (collected >= finalCount && !xs.length && !portal) {
+        portal = { x: width / 2, y: height / 2 };
+        if (infected) {
+          infectedExit = document.createElement("button");
+          infectedExit.type = "button";
+          infectedExit.className = "sf-portal sf-forming md-infected-x-exit";
+          infectedExit.innerHTML = "<i></i><i></i><i></i><b></b>";
+          infectedExit.setAttribute("aria-label", "Exit infected memory");
+          infectedExit.addEventListener("click", finishDamageGame, { once: true });
+          damageGame.append(infectedExit);
+        }
+      }
 
       drawDamageGame(now);
       updateHud();
@@ -1804,14 +1888,14 @@
 
     function drawDamageGame(now) {
       context.clearRect(0, 0, width, height);
-      context.fillStyle = "#050711";
+      context.fillStyle = infected ? "#2b0715" : "#050711";
       context.fillRect(0, 0, width, height);
       context.strokeStyle = "rgba(255,200,87,.12)";
       for (let x = 0; x < width; x += 44) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, height); context.stroke(); }
       for (let y = 0; y < height; y += 44) { context.beginPath(); context.moveTo(0, y); context.lineTo(width, y); context.stroke(); }
       pluses.forEach((plus) => {
         if (plus.collected) return;
-        const elapsed = 120_000 - timeRemaining;
+        const elapsed = limit - timeRemaining;
         if (elapsed < plus.unlockAt - 3500) return;
         context.save();
         context.translate(plus.x, plus.y);
@@ -1837,6 +1921,9 @@
         context.lineTo(x.x - 15 - wiggle, x.y + 15);
         context.stroke();
       });
+      if (infected && infectedArt.complete && infectedArt.naturalWidth) {
+        infectionSpiders.forEach(spider => context.drawImage(infectedArt, spider.x - 32, spider.y - 32, 64, 64));
+      }
       [...jetpacks, ...yellowJetpacks].forEach((jetpack) => {
         context.fillStyle = mp2Mode && collected >= 7 ? (jetpack.yellow ? "#ff4b6f" : "#39ff88") : jetpack.yellow ? "#ffc857" : "#51d1ff";
         context.shadowColor = context.fillStyle;
@@ -1860,7 +1947,7 @@
         context.beginPath(); context.moveTo(0, slash.y); context.lineTo(width, slash.y - 65); context.stroke();
         context.restore();
       }
-      if (portal) {
+      if (portal && !infected) {
         context.strokeStyle = "#ffc857";
         context.lineWidth = 7;
         context.shadowColor = "#ffc857";
@@ -1877,6 +1964,7 @@
     }
 
     damageGame.classList.remove("hidden");
+    if (infected) damageMessage.classList.add("hidden");
     resizeDamageGame();
     makeXs(3);
     damageScore.textContent = `0 / ${finalCount}`;
@@ -1885,6 +1973,7 @@
     damageCanvas.addEventListener("pointermove", pointerMove);
     damageCanvas.addEventListener("pointerdown", clickDamageGame);
     damageGameFrame = window.requestAnimationFrame(updateDamageGame);
+    return stopDamageGame;
   }
 
   async function markMemorySuspicious(index, isCorrupted) {
@@ -2017,7 +2106,7 @@
     eventTerminal.classList.remove("is-closing");
   }
 
-  inspectFragmentsButton.addEventListener("click", () => {
+  function inspectFragments() {
     const selectedRecord = recordRows.find((row) => row.classList.contains("selected"));
     if (!selectedRecord) return;
     const { record, type, integrity, fragments, owner, lock } = selectedRecord.dataset;
@@ -2034,11 +2123,18 @@
     fragmentDialogSummary.textContent = `${fragmentCount} sectors mapped // 0 irregular // ${type} // ${owner} // ${lock} // capture ${randomHex(8, random)}`;
     fragmentGrid.replaceChildren(fragment);
     fragmentDialog.showModal();
-  });
+    secretSpider?.inspect(record);
+  }
 
-  fragmentDialogClose.addEventListener("click", () => fragmentDialog.close());
+  inspectFragmentsButton.addEventListener("click", inspectFragments);
+  fragmentDialogClose.addEventListener("click", () => {
+    if (!secretSpider?.fragmentLocked()) fragmentDialog.close();
+  });
   fragmentDialog.addEventListener("click", (event) => {
-    if (event.target === fragmentDialog) fragmentDialog.close();
+    if (event.target === fragmentDialog && !secretSpider?.fragmentLocked()) fragmentDialog.close();
+  });
+  fragmentDialog.addEventListener("cancel", event => {
+    if (secretSpider?.fragmentLocked()) event.preventDefault();
   });
   integrityDialogClose.addEventListener("click", () => integrityDialog.close());
   integrityDialog.addEventListener("click", (event) => {
@@ -2084,8 +2180,32 @@
   }
 
   function showManager(animate = true) {
-    ensureRecords();
-    restoreEventProgress();
+    if (secretViewer) {
+      Object.keys(recordsByCollection).forEach(collection => { recordsByCollection[collection] = []; });
+      generateRecords();
+      const seed = getSeed();
+      const showCollection = collection => {
+        selectPanel("collections-panel");
+        selectCollection(collection);
+      };
+      const getRow = id => recordRows.find(row => row.dataset.record === id);
+      secretSpider = window.HackuleanPuzzleSixSpider.create({
+        seed, records: recordsByCollection, random: label => seededRandom(hashSeed(`${seed}|${label}`)),
+        getRow, showCollection, renderCollection, startInfectedX: done => startDamageGame(true, done),
+        inspectRecord: (collection, id) => {
+          showCollection(collection);
+          const row = getRow(id);
+          if (row) {
+            selectRecord(row);
+            inspectFragments();
+          }
+        },
+      });
+      secretSpider.restoreRecords();
+    } else {
+      ensureRecords();
+      restoreEventProgress();
+    }
     renderCollection(currentCollection);
     renderMemory();
     renderIntegrity();
@@ -2095,14 +2215,15 @@
       databaseManager.classList.add("is-opening");
       window.setTimeout(() => databaseManager.classList.remove("is-opening"), 550);
     }
-    if (isMp2Active()) {
+    if (!secretViewer && isMp2Active()) {
       databaseManager.classList.add("mp2-legacy");
       const normalButton = collectionButtons.find((button) => button.dataset.collection === "NORMAL");
       if (normalButton) normalButton.lastChild.textContent = "Recovered";
       activeCollection.textContent = currentCollection === "NORMAL" ? "RECOVERED" : currentCollection;
     }
     if (document.getElementById("memory-panel").classList.contains("active")) startMemoryStream();
-    scheduleFirstEvent();
+    if (secretViewer) secretSpider.show();
+    else scheduleFirstEvent();
   }
 
   const rebootLines = [
@@ -2125,6 +2246,8 @@
   ];
 
   async function runRebootThenStartup() {
+    secretSpider?.stop();
+    secretSpider = null;
     rebootButton.disabled = true;
     updateRebootButton.disabled = true;
     rebootLog.textContent = "";
@@ -2152,6 +2275,10 @@
   });
 
   startButton.addEventListener("click", () => {
+    if (secretViewer) {
+      showManager();
+      return;
+    }
     startButton.disabled = true;
     resetEventProgress();
     if (!isMp2Active()) {
@@ -2198,7 +2325,22 @@
     window.history.replaceState({}, "", cleanUrl);
   }
 
-  if (window.HackuleanStage2Title?.isBlocked()) {
+  if (secretViewer) {
+    loadingScreen.hidden = true;
+    document.body.classList.remove("managedatabase-loading");
+    document.getElementById("filter-button").disabled = false;
+    const viewerControls = ".manager-tab, .rail-button, .record-row, .integrity-action, #inspect-fragments-button, #freeze-frame-button, #reboot-button";
+    databaseManager.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (button && (secretSpider?.isBusy() || !button.matches(viewerControls))) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, { capture: true });
+    try { secretSeed = localStorage.getItem(SECRET_SEED_KEY); } catch (_error) {}
+    if (secretSeed) showManager(false);
+    recovery.showRecoveryArrival("hackulean_puzzle06_recovery_arrival_seen", "06", "MANAGE DATABASE // SYSTEM READY");
+  } else if (window.HackuleanStage2Title?.isBlocked()) {
     loadingScreen.hidden = true;
     document.body.classList.remove("managedatabase-loading");
     showManager(false);
@@ -2213,9 +2355,13 @@
     runLoadingSequence();
   }
   window.addEventListener("pagehide", () => {
+    secretSpider?.stop();
     stopMemoryStream();
     window.clearTimeout(eventStartTimer);
     window.clearTimeout(eventNextTimer);
     window.clearInterval(eventInterval);
   }, { once: true });
+  window.addEventListener("pageshow", event => {
+    if (secretViewer && event.persisted) location.reload();
+  });
 })();

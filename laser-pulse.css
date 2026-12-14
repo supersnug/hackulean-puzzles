@@ -1,0 +1,40 @@
+.hk-laser-ray {
+  --laser-front: #fff1f2;
+  --laser-pulse: #ff426d;
+  --laser-glow: #ff2959;
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.hk-laser-ray[data-color="cyan"] {
+  --laser-front: #eaffff;
+  --laser-pulse: #5be8ff;
+  --laser-glow: #39c6ff;
+}
+
+.hk-laser-packet {
+  position: absolute;
+  top: -2px;
+  height: 4px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--laser-pulse) 52%, var(--laser-front));
+  filter: drop-shadow(0 0 5px var(--laser-glow));
+}
+
+.hk-laser-impact {
+  position: absolute;
+  translate: -50% -50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--laser-front) 0 8%, var(--laser-pulse) 28%, transparent 70%);
+  animation: hk-laser-impact 230ms ease-out both;
+}
+
+@keyframes hk-laser-impact {
+  from { transform: scale(.48); opacity: .9; }
+  to { transform: scale(1.9); opacity: 0; }
+}

@@ -4,6 +4,8 @@ const pageBody = document.body;
 const gridOverlay = document.getElementById("grid-overlay");
 const bootStatus = document.getElementById("boot-status");
 const starterPanel = document.querySelector(".starter-panel");
+const isSecretArrival = pageBody.classList.contains("p2-secret-frozen");
+const secretArrival = window.HackuleanPuzzleTwoArrival;
 const managementScreen = document.getElementById("management-screen");
 const statusBox = document.querySelector(".management-status-box");
 const accessState = document.getElementById("access-state");
@@ -244,6 +246,7 @@ function appendLog(level, message) {
   }
 
   const line = document.createElement("p");
+  line.dataset.level = level;
   line.textContent = `[${level}] ${message}`;
   logEntries.appendChild(line);
 
@@ -421,6 +424,10 @@ function showManagementScreen(animate) {
   managementScreen.classList.remove("is-hidden");
   managementScreen.setAttribute("aria-hidden", "false");
   managementScreen.classList.toggle("is-flicker-in", Boolean(animate));
+}
+
+function lockSecretManagementControls() {
+  managementScreen?.querySelectorAll("button").forEach(button => { button.disabled = true; });
 }
 
 function hideRequestAccessModal() {
@@ -727,7 +734,7 @@ async function runBootSequence() {
   for (let percent = 2; percent <= 100; percent++) {
     await sleep(BOOT_PROGRESS_MS);
     bootStatus.textContent = `${BOOT_PREFIX}${percent}%`;
-    if (percent === 37 && window.HackuleanKnowledge.isCorrupted()) {
+    if (percent === 37 && !isSecretArrival && window.HackuleanKnowledge.isCorrupted()) {
       bootStatus.textContent = "PAYLOAD INITIALIZATION FAILED // CORRUPTED";
       starterPanel.classList.remove("is-hidden");
       window.HackuleanKnowledge.showFailure(starterPanel, "Payload checksum mismatch at 37%.");
@@ -1241,13 +1248,22 @@ function revealGridFromCenter() {
 }
 
 initializeAnimatedGrid();
-setupManagementInteractions();
+if (!isSecretArrival) setupManagementInteractions();
 currentBypassCode = readBypassCode();
 
 const sessionState = readSessionState();
 const gameStage = readGameStage();
+const secretPhase = secretArrival?.read();
 
-if (window.HackuleanKnowledge.isCorrupted()) {
+if (secretPhase) {
+  bootStatus?.classList.add("is-hidden");
+  resetManagementToElevated();
+  lockSecretManagementControls();
+  showManagementScreen(false);
+  enterPersistentGridMode();
+  if (secretPhase === "open") secretArrival.corrupt(accessState, appendLog);
+  else secretArrival.restoreCorrupted(accessState, appendLog, secretPhase);
+} else if (isSecretArrival || window.HackuleanKnowledge.isCorrupted()) {
   runBootSequence();
 } else if (gameStage === GAME_STAGE_RECOVERY) {
   writeSessionState(SESSION_STATE_LOGGED_IN);
@@ -1281,11 +1297,17 @@ if (window.HackuleanKnowledge.isCorrupted()) {
 if (actionButton) {
   actionButton.addEventListener("click", () => {
     actionButton.disabled = true;
-    writeSessionState(SESSION_STATE_LOGGED_IN);
-    if (readGameStage() !== GAME_STAGE_RECOVERY) {
-      writeGameStage("");
+    if (!isSecretArrival) {
+      writeSessionState(SESSION_STATE_LOGGED_IN);
+      if (readGameStage() !== GAME_STAGE_RECOVERY) {
+        writeGameStage("");
+      }
     }
     resetManagementToElevated();
+    if (isSecretArrival) {
+      lockSecretManagementControls();
+      secretArrival.save("open");
+    }
 
     if (starterPanel) {
       starterPanel.classList.remove("is-ready");
@@ -1298,9 +1320,11 @@ if (actionButton) {
       }
 
       showManagementScreen(true);
+      if (isSecretArrival) secretArrival.corrupt(accessState, appendLog);
     }, PANEL_SWAP_MS);
 
-    revealGridFromCenter();
+    if (isSecretArrival) enterPersistentGridMode();
+    else revealGridFromCenter();
   });
 }
 }

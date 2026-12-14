@@ -1,0 +1,22 @@
+.p7v-clean-stage { position: fixed; inset: 0; z-index: 2750; pointer-events: none; mask-size: 100% 100%; mask-repeat: no-repeat; mask-image: linear-gradient(transparent,transparent); font-family: "Courier New", monospace; }
+.p7v-surface .recovery-panel { border-color: #713449; background: #030608; box-shadow: none; }
+.p7v-clean-stage[data-phase="clean"] .recovery-panel { overflow: visible; }
+.p7v-surface .recovery-buttons button { background: #240b14; border-color: #69354c; color: #825a69; }
+.p7v-surface .recovery-buttons b { background: #c24865; box-shadow: 0 0 8px #c24865; }
+.p7v-title { position: relative; margin: 0; }
+.p7v-boot-title { position: absolute; top: 0; left: 0; white-space: nowrap; color: #ed4545; font-size: var(--boot-font); letter-spacing: -.04em; }
+.p7v-screen-title { position: absolute; top: var(--screen-top); left: 0; right: 0; color: #9f6177; text-align: center; }
+.p7v-surface .recovery-buttons .p7v-robot-tile { background: #841f35; }
+.p7v-clean-stage .p7v-robot { z-index: 2600; mask-image: none; opacity: 1; animation: none; overflow: hidden; text-shadow: none; }
+.p7v-robot .p7o-robot { filter: none; }
+.p7v-tool { position: fixed; z-index: 2800; width: 150px; height: 120px; pointer-events: none; filter: drop-shadow(0 3px 4px #000); }
+.p7v-tool svg { width: 100%; height: 100%; fill: #10181d; stroke: #7d919c; stroke-width: 3; }
+.p7v-hose { fill: none; stroke: #80949a; stroke-width: 10; }
+.p7v-canister { fill: #b23b4a; }
+.p7v-pipe { stroke: #c3ced2; stroke-width: 10; }
+.p7v-stripe { stroke: #e5c1b4; stroke-width: 6; }
+.p7v-nozzle { fill: #3c515b; }
+.p7v-light { stroke: #a3f5dc; }
+.p7v-hint { position: fixed; z-index: 2790; bottom: 12px; left: 12px; right: 12px; text-align: center; pointer-events: none; color: #b5c9c4; font: 10px/1.4 monospace; text-shadow: 0 2px 3px #000; }
+.p7v-vacuum-active { cursor: none; touch-action: none; }
+.p7v-vacuum-active * { cursor: none !important; }

@@ -1,0 +1,16 @@
+.pfl-backdrop { position: fixed; inset: 0; z-index: 2749; display: flex; align-items: center; justify-content: center; gap: clamp(20px,7vw,90px); background: transparent; pointer-events: none; }
+.pfl-lock { width: clamp(65px,16vw,140px); filter: drop-shadow(0 6px 12px #000); }
+.pfl-lock svg { display: block; width: 100%; fill: #463947; stroke: #b39b77; stroke-width: 5; }
+.pfl-lock .pfl-shackle { fill: none; stroke: #aeb6c1; stroke-width: 10; }
+.pfl-lock circle { fill: #09090e; stroke-width: 2; }
+.pfl-alarm { position: fixed; inset: 0; z-index: 100003; pointer-events: none; padding: 18px; text-align: center; color: #ffe4de; font: bold clamp(12px,2vw,20px)/1.5 monospace; background: linear-gradient(#a30a2944,transparent 25%); box-shadow: inset 0 0 65px #c9214666; animation: pfl-alarm-pulse 900ms ease-in-out infinite alternate; }
+@keyframes pfl-alarm-pulse { to { box-shadow: inset 0 0 100px #d92c4fbb; background-color: #7b12251a; } }
+.pwc-switch:not(:disabled) { cursor: pointer; }
+.pwc-switch:focus-visible { outline: 3px solid #ffe29b; outline-offset: 5px; }
+.pfl-switch-on .pwc-switch-lever { transform: rotate(-24deg); background: #bd564a; }
+.pfl-panel { position: relative; }
+.pfl-shell-front { position: relative; z-index: 2; }
+.pfl-code-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: visible; }
+.pfl-code { position: absolute; visibility: hidden; white-space: pre; text-align: left; color: #86e8b7; padding: 0; font: 10px/1.4 monospace; text-shadow: 0 1px 3px #000,0 0 5px #245940; }
+.pfl-code[data-falling="true"] { visibility: visible; }
+@media(prefers-reduced-motion:reduce) { .pfl-alarm { animation: none; } }

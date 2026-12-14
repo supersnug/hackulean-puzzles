@@ -14,6 +14,10 @@
     try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (_) {}
   }
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function reset() {
+    memory = { stage: "dormant", solved: [] };
+    try { localStorage.removeItem(KEY); } catch (_) {}
+  }
   const portalMarkup = '<i></i><i></i><i></i><b></b>';
   const spiderMarkup = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M26 25 12 12 4 22M25 30 9 25 2 35M25 36 10 42 4 53M27 42 19 53 20 62M38 25 52 12 60 22M39 30 55 25 62 35M39 36 54 42 60 53M37 42 45 53 44 62"/></g><ellipse cx="32" cy="36" rx="11" ry="16" fill="currentColor"/><circle cx="32" cy="18" r="8" fill="currentColor"/></svg>';
   let started = false;
@@ -157,6 +161,56 @@
     });
     wave.remove();
   }
+  function glitchPuzzleCard(card, { red = false } = {}) {
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = 1100;
+    const title = card.querySelector(".puzzle-title");
+    let restoreTitle;
+    if (title) {
+      const original = title.textContent;
+      const symbols = "#%/?!_";
+      let frame = 0;
+      const scramble = () => {
+        const letters = [...original];
+        const candidates = letters.map((letter, index) => /[a-z]/i.test(letter) ? index : -1).filter(index => index >= 0);
+        for (let index = 0; index < Math.min(4, candidates.length); index++) {
+          letters[candidates[(frame + index * 3) % candidates.length]] = symbols[(frame + index) % symbols.length];
+        }
+        title.textContent = letters.join("");
+        if (red) {
+          const redFrame = reducedMotion || frame < 2 || frame === 4 || frame === 7 || frame === 8;
+          card.classList.toggle("sr-red-card-glitch", redFrame);
+        }
+        frame++;
+      };
+      scramble();
+      const timer = window.setInterval(scramble, reducedMotion ? 250 : 100);
+      const timeout = window.setTimeout(restore, duration);
+      function restore() {
+        window.clearInterval(timer);
+        window.clearTimeout(timeout);
+        title.textContent = original;
+        if (red) card.classList.remove("sr-red-card-glitch");
+        window.removeEventListener("pagehide", restore);
+      }
+      restoreTitle = restore;
+      window.addEventListener("pagehide", restore, { once: true });
+    }
+    const animations = [...card.querySelectorAll(".puzzle-copy, .icon-frame")].map(element =>
+      element.animate([
+        { offset: 0, transform: "none", textShadow: "none" },
+        { offset: .1, transform: reducedMotion ? "none" : "translateX(-8px) skewX(-3deg)", textShadow: "-5px 0 #51d1ff, 5px 0 #ff6675" },
+        { offset: .3, transform: reducedMotion ? "none" : "translateX(7px) skewX(4deg)", textShadow: "5px 0 #51d1ff, -5px 0 #ff6675" },
+        { offset: .45, transform: "none", textShadow: "none" },
+        { offset: .6, transform: reducedMotion ? "none" : "translateX(-6px) skewX(-2deg)", textShadow: "-4px 0 #51d1ff, 4px 0 #ff6675" },
+        { offset: .8, transform: reducedMotion ? "none" : "translateX(5px)", textShadow: "4px 0 #51d1ff, -4px 0 #ff6675" },
+        { offset: 1, transform: "none", textShadow: "none" },
+      ], { duration, easing: "steps(1)", iterations: 1 }));
+    return () => {
+      restoreTitle?.();
+      animations.forEach(animation => animation.cancel());
+    };
+  }
   async function restoreHub() {
     const shell = document.querySelector(".shell");
     shell.inert = true;
@@ -186,7 +240,11 @@
     } catch (_) {}
     window.HackuleanKnowledge.save("restored");
     save("restored");
-    location.replace(window.HackuleanKnowledge.url());
+    portal.remove();
+    document.documentElement.classList.remove("sf-scroll-lock");
+    document.body.classList.remove("sf-scroll-lock");
+    document.dispatchEvent(new Event("hackulean:hub-restored"));
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
   }
-  window.HackuleanSpiderFinale = Object.freeze({ read, save, beginPortal, restoreHub, shockwave, spiderMarkup });
+  window.HackuleanSpiderFinale = Object.freeze({ read, save, reset, beginPortal, restoreHub, shockwave, spiderMarkup, glitchPuzzleCard, glitchPuzzleThree: glitchPuzzleCard });
 })();

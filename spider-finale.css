@@ -28,7 +28,7 @@ body.network-corrupted .puzzle-card.sf-restored { border-color: #51d1ff !importa
 body.network-corrupted .puzzle-card.sf-restored * { color: #baf5e6 !important; }
 .sf-typo { display: inline; font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
 .sf-typo-found { color: #7ef29a; text-decoration: line-through; }
-.sf-quiz-spider { position: fixed; z-index: 100; width: 90px; height: 90px; right: 4vw; top: 28vh; color: #ff6675; pointer-events: none; }
+.sf-quiz-spider { position: fixed; z-index: 100; width: 64px; height: 64px; right: 4vw; top: 28vh; color: #ff6675; pointer-events: none; }
 .sf-mini-spider { position: fixed; z-index: 101; top: 0; left: 0; width: 28px; height: 28px; color: #ff6675; filter: drop-shadow(0 0 4px #ff3434); pointer-events: none; will-change: transform; }
 .sf-mini-spider svg { width: 100%; height: 100%; }
 .sf-jump { animation: sf-jump 1.8s ease-out both; }
@@ -37,7 +37,7 @@ body.network-corrupted .puzzle-card.sf-restored * { color: #baf5e6 !important; }
 .sf-boss-status { min-height: 24px; margin: 20px 0; color: #7ef29a; font: bold 14px/1.5 monospace; }
 .sf-boss-start { border: 1px solid #51d1ff; padding: 12px 22px; background: #12354a; color: #e6f6ff; margin-bottom: 16px; font: bold 14px monospace; cursor: pointer; }
 .sf-boss-arena { position: relative; height: clamp(330px, 55vh, 560px); border: 1px solid #35566c; overflow: hidden; touch-action: none; background: radial-gradient(ellipse at top, #35122d, #020a11 65%); }
-.sf-boss-target { position: absolute; width: 86px; height: 86px; color: #ff3434; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 0 12px #ff3434); }
+.sf-boss-target { position: absolute; width: 64px; height: 64px; color: #ff3434; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 0 12px #ff3434); }
 .sf-emitter { position: absolute; z-index: 3; transform: translate(-50%, -50%); min-width: 70px; padding: 16px 12px; color: #51d1ff; background: #0b293e; border: 2px solid #51d1ff; border-radius: 6px 6px 0 0; font: bold 12px monospace; cursor: crosshair; }
 .sf-emitter:disabled { opacity: .45; cursor: default; }
 .sf-laser-beam { position: absolute; height: 4px; transform-origin: left center; background: white; box-shadow: 0 0 14px 5px #51d1ff; pointer-events: none; z-index: 2; }

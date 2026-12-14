@@ -1,0 +1,59 @@
+.sr-swarm-spider { width: 42px; height: 42px; z-index: 28; color: #ff526c; transition: left 1.25s linear, top 1.25s cubic-bezier(.2,.6,.4,1); }
+.sr-laser { z-index: 33; }
+.sr-terminal-under-fire { animation: sr-terminal-hit .34s steps(2) infinite; }
+@keyframes sr-terminal-hit { 50% { translate: 3px -2px; box-shadow: 0 0 18px #86eaff; } }
+.sr-refresh-signal {
+  position: absolute;
+  z-index: 36;
+  left: 50%;
+  top: 50%;
+  width: clamp(124px, 27vmin, 220px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  border: 2px solid #9eeaff;
+  border-radius: 50%;
+  background: #061522;
+  box-shadow: 0 0 28px #77dfff62, inset 0 0 22px #6ac7ee26;
+  pointer-events: none;
+}
+.sr-refresh-button {
+  display: grid;
+  place-items: center;
+  width: 61%;
+  aspect-ratio: 1;
+  padding: 0 0 .08em;
+  border: 1px solid #64b3d0;
+  border-radius: 12px;
+  background: #0a2438;
+  color: #b8eaff;
+  font: bold clamp(46px, 12vmin, 96px)/1 Arial, sans-serif;
+  text-shadow: 0 0 12px #78ccff;
+  opacity: 1;
+  pointer-events: none;
+}
+[data-refresh="glitch"] .sr-refresh-signal { animation: sr-signal-lock 1400ms steps(1, end) .18s both; }
+.sr-glitch-erasing { animation: sr-signal-erase 1400ms steps(1, end) both; }
+@keyframes sr-signal-lock {
+  0% { clip-path: inset(46% 8% 49% 11%); transform: translateX(28px); }
+  14% { clip-path: inset(10% 0 50% 17%); transform: translateX(-17px); filter: drop-shadow(8px 0 #ff586e); }
+  32% { clip-path: inset(34% 3% 14% 0); transform: translateX(11px); filter: drop-shadow(-5px 0 #5deaff); }
+  55% { clip-path: inset(0); transform: none; filter: none; }
+  68% { clip-path: inset(18% 0 13% 9%); transform: translateX(-8px); }
+  79%, 100% { clip-path: inset(0); transform: none; filter: none; }
+}
+@keyframes sr-signal-erase {
+  0%, 10% { clip-path: inset(0); translate: 0; }
+  21% { clip-path: polygon(0 3%, 100% 3%, 100% 29%, 73% 29%, 73% 61%, 100% 61%, 100% 100%, 0 100%); translate: -13px 2px; filter: drop-shadow(9px 0 #ff586e); }
+  38% { clip-path: inset(14% 9% 31% 11%); translate: 18px -2px; filter: drop-shadow(-9px 0 #5deaff); }
+  57% { clip-path: inset(35% 0 47%); translate: -24px 4px; }
+  74% { clip-path: inset(48% 22% 44% 5%); translate: 15px -5px; }
+  91%, 100% { clip-path: inset(50%); }
+}
+.sa-underlay.sr-recovery-ready { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .sr-terminal-under-fire,
+  [data-refresh="glitch"] .sr-refresh-signal,
+  .sr-glitch-erasing { animation: none; }
+}

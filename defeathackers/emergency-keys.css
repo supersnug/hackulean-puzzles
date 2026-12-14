@@ -1,0 +1,64 @@
+.pek-room { position: fixed; inset: 0; z-index: 2740; overflow: auto; box-sizing: border-box; padding: 25px clamp(16px,4vw,60px) 50px; color: #f0c9cc; background: radial-gradient(ellipse at 50% 20%,#841f35,transparent 80%),#290710; font: 14px/1.5 "Courier New",monospace; }
+.pek-room[hidden],.pek-room [hidden] { display: none !important; }
+.pek-open { z-index: 2900; }
+.pek-header { text-align: center; border-bottom: 1px solid #b65c70; padding-bottom: 16px; }
+.pek-header p { color: #dd8e9d; font-size: 11px; letter-spacing: .13em; }
+.pek-header h1 { font-size: clamp(22px,4vw,40px); margin: 8px 0; }
+.pek-vault { display: flex; justify-content: center; align-items: center; gap: clamp(20px,8vw,120px); padding: 20px 0; }
+.pek-security { width: 145px; text-align: center; color: #e7a276; font-size: 10px; }
+.pek-security svg { width: 100px; height: 110px; fill: #223c42; stroke: #87b6ba; stroke-width: 5; }
+.pek-security .pek-eye { stroke: #ff625b; stroke-width: 7; }
+.pek-security strong { display: block; }
+.pek-keys { border: 2px solid #b77883; background: repeating-linear-gradient(90deg,transparent 0 25px,#9a5361 25px 29px); padding: 12px; color: #f9d277; text-align: center; }
+.pek-keys .pek-key-art { width: 54px; height: 27px; margin: 5px; fill: none; stroke: #ffe29b; stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 5px #f4ba5577); }
+.pek-keys small { display: block; background: #080f14; color: #ae9d80; font-size: 10px; }
+.pek-arena { position: relative; height: min(48vh,420px); min-height: 260px; border: 1px solid #b25168; overflow: hidden; background: repeating-linear-gradient(0deg,transparent 0 35px,#d7647d33 35px 36px),#5b102680; }
+.pek-logo,.pek-spider { position: absolute; width: 110px; height: 144px; transition: left 650ms ease-in-out,top 650ms ease-in-out; }
+.pek-logo { left: -15%; top: 40%; }
+.pek-logo .p7o-robot { width: 100%; transform-origin: center; filter: none; }
+.pek-spider { left: 110%; top: 10%; color: #ff435d; width: 64px; height: 64px; }
+.pek-spider svg { width: 100%; height: 100%; }
+.pek-striking .pek-spider svg { animation: pek-lunge 350ms ease-in-out 400ms; }
+.pek-striking .pek-logo .p7o-robot { animation: pek-recoil 300ms ease-out 500ms; }
+@keyframes pek-lunge { 50% { transform: translateX(-24px) rotate(-24deg) scale(1.15); } }
+@keyframes pek-recoil { 50% { transform: translateX(-16px) rotate(-12deg); } }
+.pek-hit { position: absolute; width: 24px; height: 24px; border: 3px solid #f4dca2; transform: rotate(45deg); box-shadow: 0 0 14px #e08564; animation: pek-hit 300ms ease-out forwards; }
+@keyframes pek-hit { to { transform: rotate(90deg) scale(2); opacity: 0; } }
+.pek-striking .pek-logo { filter: drop-shadow(-5px 0 #e97a56); }
+.pek-laser { position: absolute; top: -10%; width: 3px; height: 130%; background: #ff4e61; box-shadow: 0 0 10px #ff4e61; transform-origin: top; transform: rotate(var(--laser-angle)); animation: pek-laser 700ms linear forwards; }
+@keyframes pek-laser { 0%,25% { opacity: .15; } 26%,75% { opacity: 1; } to { opacity: 0; } }
+.pek-suction { animation: pek-suction 1600ms cubic-bezier(.6,0,.9,.4) forwards; pointer-events: none; }
+@keyframes pek-suction { from { transform: translate(0,0) scale(1); } to { transform: translate(var(--camera-x),var(--camera-y)) scale(var(--camera-scale)); } }
+.pek-logo-shard { position: absolute; z-index: 6; overflow: hidden; animation: pek-shards 3s ease-in-out forwards; transition: opacity 800ms; }
+.pek-logo-shard > .p7o-robot { filter: none; animation: pek-piece-melt 3s ease-in-out forwards !important; }
+@keyframes pek-shards { 0% { transform: translate(0,0); } 22%,32% { transform: translate(var(--scatter-x),var(--scatter-y)); border-radius: 0; background: transparent; } 75% { transform: translate(var(--ring-x),var(--ring-y)) rotate(var(--ring-turn)); border-radius: 45%; background: #80b948; box-shadow: 0 0 3px #80b948; } 100% { transform: translate(var(--ring-x),var(--ring-y)) rotate(var(--ring-turn)) scale(.7,.2); border-radius: 50%; background: var(--ring-color); box-shadow: 0 0 18px var(--ring-color); } }
+@keyframes pek-piece-melt { 0%,55% { opacity: 1; } 100% { opacity: 0; } }
+.pek-shard-merged { opacity: 0; }
+.pek-weaving svg g { animation: pek-weave 450ms ease-in-out infinite; transform-origin: center; }
+.pek-weave-threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+.pek-weave-threads line { stroke: #ffb5c580; stroke-width: 1; }
+@keyframes pek-weave { 50% { transform: translateX(-8px) rotate(-12deg); } }
+.pek-portal { position: absolute; z-index: 5; left: 50%; top: 48%; width: 70px; height: 70px; margin: -35px 0 0 -35px; pointer-events: none; cursor: default; transform: scale(0); transition: transform 600ms ease; }
+.pek-portal-open { transform: scale(1); }
+.pek-portal { transition: transform 600ms ease,background 800ms ease,box-shadow 800ms ease; }
+.pek-portal i,.pek-portal b { transition: opacity 800ms ease; }
+.pek-portal-building { transform: scale(1); background: transparent; box-shadow: none; }
+.pek-portal-building i,.pek-portal-building b { opacity: 0; }
+.pek-portal-closed { transform: scale(0); }
+.pek-escaping { animation: pek-escape 900ms ease-in forwards; }
+@keyframes pek-escape { to { left: 50%; top: 48%; transform: scale(0) rotate(90deg); } }
+.pek-challenge { max-width: 1100px; margin: auto; }
+.pek-challenge h2 { color: #ffb5c5; font-size: 20px; }
+.pek-assistants { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 22px 0; }
+.pek-assistant { border: 1px solid #a24b60; background: #340b17; padding: 18px; }
+.pek-assistant h3 { color: #f0c580; margin: 0 0 14px; }
+.pek-room button { font: inherit; cursor: pointer; color: #f9d1d8; background: #642035; border: 1px solid #b65c70; padding: 9px 12px; }
+.pek-assistant button { display: block; width: 100%; text-align: left; margin: 8px 0; }
+.pek-room button:disabled { opacity: .55; cursor: default; }
+.pek-room button:focus-visible,.pek-room input:focus-visible { outline: 2px solid #9af6db; outline-offset: 3px; }
+.pek-reply { border-left: 2px solid #d5b776; padding-left: 10px; color: #e9d7b2; }
+.pek-assistant fieldset { border: 1px solid #874053; margin: 18px 0 0; }
+.pek-assistant label { display: inline-flex; align-items: center; gap: 6px; margin: 7px 15px 7px 0; cursor: pointer; }
+.pek-feedback { min-height: 24px; color: #f4c68d; }
+@media(max-width:600px) { .pek-assistants { grid-template-columns: 1fr; } .pek-room { padding-top: 16px; } }
+@media(prefers-reduced-motion:reduce) { .pek-laser { animation: none; opacity: .45; } .pek-logo,.pek-spider { transition-duration: 100ms; } }

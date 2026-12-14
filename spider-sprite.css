@@ -1,0 +1,40 @@
+.hk-spider-sprite {
+  display: block;
+  width: 64px;
+  height: 64px;
+  color: #ff3434;
+  filter: drop-shadow(0 0 7px #e9344e);
+}
+
+.hk-spider-sprite[hidden] { display: none; }
+
+.hk-spider-sprite svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hk-spider-sprite.hk-spider-glowing {
+  color: #ffdadd;
+  filter: drop-shadow(0 0 5px #fff3f0) drop-shadow(0 0 15px #ff1f4c);
+}
+
+@keyframes hk-spider-crawl {
+  to { transform: rotate(6deg); }
+}
+
+.hk-spider-hauling > svg { animation: hk-spider-haul .55s ease-in-out infinite; }
+.hk-spider-hauling > svg g, .hk-spider-sprite.hk-spider-hauling > svg g { animation-duration: .55s; }
+@keyframes hk-spider-haul {
+  50% { transform: translateY(-3px) rotate(-5deg); }
+}
+
+@keyframes hk-interface-fall {
+  to {
+    transform: translate(var(--hk-fall-x, 0px), var(--hk-fall-distance, calc(100dvh + 650px))) rotate(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-spider-hauling > svg { animation: none; }
+}

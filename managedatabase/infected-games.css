@@ -1,0 +1,52 @@
+.md-infected-game {
+  position: fixed;
+  z-index: 100040;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: radial-gradient(ellipse at center, #421229, #100610 72%);
+  color: #ffe0e9;
+  font-family: "Courier New", monospace;
+}
+.md-infected-game header {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 20px;
+  border-bottom: 1px solid #a14662;
+  background: #260a17;
+}
+.md-infected-game header p { margin: 0; color: #ff8ca7; font-size: .7rem; }
+.md-infected-game h1 { margin: 5px 0 0; font-size: clamp(.95rem, 3vw, 1.7rem); }
+.md-infected-game output { color: #b9ffe8; font-weight: bold; font-variant-numeric: tabular-nums; }
+.md-infected-game footer { flex: none; padding: 10px 20px; color: #ffb6c9; font-size: .8rem; }
+.md-infected-work { flex: 1; min-height: 0; display: grid; place-content: center; gap: 16px; }
+.md-infected-work:has(canvas) { display: block; }
+.md-purge-field { display: block; width: 100%; height: 100%; touch-action: none; cursor: none; }
+.md-infected-work button {
+  background: #220a17;
+  border: 1px solid #ac4562;
+  color: #ffe1e9;
+  font: inherit;
+  cursor: pointer;
+  padding: 10px 13px;
+}
+.md-infected-work button:focus-visible { outline: 2px solid #94ffe3; outline-offset: 2px; }
+.md-timing { position: relative; width: min(78vw, 620px); height: 48px; border: 1px solid #bf516f; background: #180916; }
+.md-timing i, .md-timing b { position: absolute; top: 0; bottom: 0; }
+.md-timing b { z-index: 1; border-inline: 1px solid #90ffd4; background: #42e9ab39; }
+.md-timing i { z-index: 2; width: 4px; translate: -50%; background: #ffe6f0; }
+.md-infected-grid {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(var(--md-grid-columns), 1fr);
+  width: min(78vw, 50vh, 380px);
+}
+.md-infected-grid button { aspect-ratio: 1; padding: 0; }
+.md-infected-grid button:disabled { color: #996278; background: #130810; cursor: default; }
+.md-infected-grid .md-live-cell { color: #09131a; background: #83e8c5; border-color: #bcffe8; }
+.md-infected-x-exit { left: 50%; top: 50%; }

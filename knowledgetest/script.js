@@ -149,6 +149,12 @@
   let unlocked = false;
   try { unlocked = Boolean(JSON.parse(localStorage.getItem("hackulean_puzzle_completion_map") || "{}")?.["08-metapuzzle-2"]); } catch (_error) {}
   if (!unlocked) { show("locked"); return; }
+  if (window.HackuleanSpiderFinale.read().stage === "restored") {
+    state.reset();
+    window.HackuleanSpiderFinale.reset();
+    questionIndex = 0;
+    hackPercent = 0;
+  }
   if (window.HackuleanSpiderFinale.read().stage !== "dormant") {
     window.HackuleanAlteredQuiz.start(questions);
     return;
