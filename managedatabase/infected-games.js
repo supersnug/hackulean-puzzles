@@ -187,13 +187,21 @@
     let height;
 
     function resize() {
-      width = field.clientWidth;
-      height = field.clientHeight;
-      field.width = width;
-      field.height = height;
+      const bounds = field.getBoundingClientRect();
+      if (!bounds.width || !bounds.height || (bounds.width === width && bounds.height === height)) return;
+      width = bounds.width;
+      height = bounds.height;
+      const pixelsWide = Math.max(1, Math.round(width));
+      const pixelsHigh = Math.max(1, Math.round(height));
+      if (field.width !== pixelsWide) field.width = pixelsWide;
+      if (field.height !== pixelsHigh) field.height = pixelsHigh;
+      context.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
+      draw();
     }
+    const observer = new ResizeObserver(resize);
     function stop() {
       events.abort();
+      observer.disconnect();
       cancelAnimationFrame(frame);
     }
     function placeSpider(spider, index) {
@@ -315,9 +323,10 @@
     }
     function move(event) {
       const box = field.getBoundingClientRect();
-      player.x = Math.max(.02, Math.min(.98, (event.clientX - box.left) / width));
-      player.y = Math.max(.02, Math.min(.98, (event.clientY - box.top) / height));
+      player.x = Math.max(.02, Math.min(.98, (event.clientX - box.left) / box.width));
+      player.y = Math.max(.02, Math.min(.98, (event.clientY - box.top) / box.height));
     }
+    observer.observe(field);
     window.addEventListener("resize", resize, { signal });
     field.addEventListener("pointermove", move, { signal });
     field.addEventListener("pointerdown", move, { signal });

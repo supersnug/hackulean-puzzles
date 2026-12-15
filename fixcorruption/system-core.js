@@ -187,7 +187,7 @@
     let next = 0;
     const start = performance.now();
     function expand(now) {
-      const progress = Math.min(1, (now - start) / 900);
+      const progress = Math.max(0, Math.min(1, (now - start) / 900));
       const radius = initialRadius + (outerRadius - initialRadius) * (1 - (1 - progress) ** 2);
       ring.style.transform = `scale(${radius / baseRadius})`;
       while (next < targets.length && targets[next].distance <= radius) {

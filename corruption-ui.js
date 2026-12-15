@@ -312,6 +312,7 @@
   }
 
   function showBrokenFastboot(fastbootScreen, recoveryScreen) {
+    window.HackuleanKnowledge.save("recovery", undefined, { recoveryScreen: "fastboot" });
     fastbootScreen.style.display = "";
     recoveryScreen.classList.add("hk-recovery-overlay");
     recoveryScreen.removeAttribute("aria-hidden");

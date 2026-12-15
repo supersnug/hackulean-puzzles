@@ -164,7 +164,7 @@
       if (resuming) return;
       const connected = recovery.isRecoveryNetworkEnabled();
       const lastLine = connected
-        ? "[BOOT] recieved recovery payload"
+        ? "[BOOT] received recovery payload"
         : "[HALT] fastboot error log ID DDdwF8Pj";
       const transcript = connected ? window.HackuleanRecoveryRun.read()?.transcript : null;
       const text = [...logLines, lastLine, ...(transcript?.length ? ["", ...transcript] : [])].join("\n");
