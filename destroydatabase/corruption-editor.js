@@ -21,7 +21,7 @@
   function createCursor(layer) {
     const pointer = document.createElement("div");
     pointer.className = "p2-system-pointer";
-    pointer.innerHTML = '<svg viewBox="0 0 26 32"><path d="M2 1.5 24 19l-10 .5 4.5 9.2-4.7 2.2-4.6-9.2L2 28Z"/></svg>';
+    pointer.innerHTML = '<svg viewBox="0 0 26 32" aria-hidden="true"><path d="M2 1.5 24 19l-10 .5 4.5 9.2-4.7 2.2-4.6-9.2L2 28Z"/></svg><span class="p2-system-pointer-label">SYSTEM</span>';
     layer.append(pointer);
     let position = { x: -32, y: innerHeight * .32 };
     place(pointer, position);

@@ -787,7 +787,7 @@
   }
 
   const requiredShellCommands = [
-    "remount -o remount,rw /archive/database",
+    "mount -o remount,rw /archive/database",
     "dbviewer-index --verify --repair-map",
     "sessionctl --elevate write-channel",
   ];
@@ -927,7 +927,7 @@
       return;
     }
     if (!databaseRemounted) {
-      unlockEmergencyShell("Database is read-only. REMOUNT the database first with: remount -o remount,rw /archive/database; then dbviewer-index --verify --repair-map; then sessionctl --elevate write-channel.");
+      unlockEmergencyShell(`Database is read-only. REMOUNT the database first with: ${requiredShellCommands.join("; then ")}.`);
       return;
     }
     void runRestoreProcess();

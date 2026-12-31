@@ -18,6 +18,19 @@
 
 .p2-system-pointer svg { display: block; width: 100%; height: 100%; }
 .p2-system-pointer path { fill: #31a3ef; stroke: #c5edff; stroke-width: 1.4; stroke-linejoin: round; }
+.p2-system-pointer-label {
+  position: absolute;
+  top: 18px;
+  left: calc(100% + 3px);
+  padding: 2px 5px;
+  border: 1px solid #67c7ff;
+  border-radius: 3px;
+  background: #07233b;
+  color: #d5eeff;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: .08em;
+}
 
 .p2-system-click {
   position: absolute;
